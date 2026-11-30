@@ -30,7 +30,7 @@ describe('SuperPlot (web)', () => {
   it('mounts an accessible svg with interactive hooks and no inline script', () => {
     const p = new SuperPlot(host, bar, { width: 600, height: 360 })
     const svg = host.querySelector('svg')!
-    expect(svg.getAttribute('role')).toBe('img')
+    expect(svg.getAttribute('role')).toBe('group')
     expect(svg.querySelector('title')!.textContent).toBe('Revenue by region')
     expect(svg.querySelector('desc')!.textContent).toMatch(/Bar chart/)
     expect(host.querySelectorAll('[data-i]').length).toBeGreaterThan(10)

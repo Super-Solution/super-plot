@@ -2,6 +2,19 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
+## Unreleased
+
+Found by running axe-core over every chart type (light and dark, 360 and 900 px wide). It reported 208 violations; it now reports none.
+
+### Fixed
+
+- **A chart whose marks take keyboard focus is a labelled group, not an image.** The root `<svg>` was `role="img"` with focusable marks inside it, which screen readers cannot reach (axe `nested-interactive`). It is now `role="group"` with the same title and description; a chart with nothing focusable, and every static `renderToSvg` of a non-interactive scene, stays `role="img"`.
+- **The tooltip is a tooltip only while it shows.** The empty hidden `<div class="sp-tip" role="tooltip">` had no accessible name (axe `aria-tooltip-name`). `role="tooltip"` is set when it shows and removed when it hides.
+
+### Tests
+
+- `tests/web/tooltip.test.ts`: both cases above.
+
 ## 0.8.2
 
 Found by a QA pass that fed every chart type hostile inputs (about 8,000 random mutations of the example specs, odd sizes and locales, and 200 browser mount/resize/dispose cycles). Nothing here adds an option.

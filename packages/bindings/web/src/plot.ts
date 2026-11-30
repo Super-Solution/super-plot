@@ -361,7 +361,7 @@ export class SuperPlot {
     this.root.className = 'sp-root'
     this.tip = doc.createElement('div')
     this.tip.className = 'sp-tip'
-    this.tip.setAttribute('role', 'tooltip')
+    // `role="tooltip"` is set while it shows: an empty tooltip has no name (axe: aria-tooltip-name).
     // Server markup from `renderToSvg(spec, { hydrate: true })`, taken out until the first render decides.
     const ssr = [...host.children].find(c => c.localName === 'svg' && c.hasAttribute('data-sp-key'))
     if (ssr) {
@@ -1947,6 +1947,7 @@ export class SuperPlot {
     t.style.borderColor = `var(--sp-border, ${theme.colors.border})`
     t.style.fontFamily = `var(--sp-font, ${theme.font})`
     t.replaceChildren()
+    t.setAttribute('role', 'tooltip')
     const custom = this.customTip(tip, mark)
     if (custom !== null) {
       t.setAttribute('data-custom', '')
@@ -1996,6 +1997,7 @@ export class SuperPlot {
 
   private hideTip(): void {
     this.tip.removeAttribute('data-show')
+    this.tip.removeAttribute('role')
   }
 
   // ---- map camera --------------------------------------------------------------------------

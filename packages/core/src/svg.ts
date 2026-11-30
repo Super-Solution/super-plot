@@ -66,9 +66,11 @@ export function renderSvg(scene: Scene, options: SvgOptions = {}): string {
       body.push(renderMark(over, -1, false, s => s, clip).replace(/\/>$/, `${interactive ? ` class="sp-pat${m.anim ? ` sp-a-${m.anim}` : ''}"${m.series !== undefined ? ` data-s="${escapeXml(m.series)}"` : ''}` : ''} pointer-events="none" aria-hidden="true"/>`))
     }
   })
+  // An image has no focusable children (axe: nested-interactive). A chart whose marks take focus is a labelled group instead.
+  const focusable = interactive && body.some(b => b.includes(' tabindex="'))
   const head =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(scene.width)} ${n(scene.height)}" width="${n(scene.width)}" height="${n(scene.height)}"` +
-    ` role="img" aria-labelledby="${id}-t ${id}-d" style="font-family:${escapeXml(font)}">` +
+    ` role="${focusable ? 'group' : 'img'}" aria-labelledby="${id}-t ${id}-d" style="font-family:${escapeXml(font)}">` +
     `<title id="${id}-t">${escapeXml(scene.title)}</title><desc id="${id}-d">${escapeXml(scene.description)}</desc>` +
     `<rect width="${n(scene.width)}" height="${n(scene.height)}" fill="${escapeXml(rv(scene.background))}"/>` + defs
   return head + body.join('') + '</svg>'

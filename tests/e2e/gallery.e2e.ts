@@ -25,7 +25,7 @@ describe('gallery', () => {
     expect(await figs.count()).toBeGreaterThanOrEqual(17)
     for (const f of await figs.all()) {
       const svg = f.locator('svg').first()
-      expect(await svg.getAttribute('role')).toBe('img')
+      expect(['img', 'group']).toContain(await svg.getAttribute('role'))
       expect((await svg.locator('title').textContent())?.length).toBeGreaterThan(2)
       expect((await svg.locator('desc').textContent())?.length).toBeGreaterThan(20)
     }
