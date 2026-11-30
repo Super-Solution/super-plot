@@ -18,6 +18,10 @@ var (
 // TickStep is a "nice" step (1, 2 or 5 times a power of ten) giving about count intervals.
 func TickStep(start, stop, count float64) float64 {
 	step0 := math.Abs(stop-start) / math.Max(1, count)
+	// The span itself can overflow (-1e308 to 1e308): halve both ends first, which is exact.
+	if math.IsInf(step0, 1) && isFinite(start) && isFinite(stop) {
+		step0 = math.Abs(stop/2-start/2) / (math.Max(1, count) / 2)
+	}
 	if !(step0 > 0) || !isFinite(step0) {
 		return 1
 	}
@@ -30,6 +34,9 @@ func TickStep(start, stop, count float64) float64 {
 		step1 *= 5
 	case err >= e2:
 		step1 *= 2
+	}
+	if !isFinite(step1) {
+		return math.MaxFloat64
 	}
 	return step1
 }
@@ -50,12 +57,20 @@ func LinearTicks(a, b, count float64) []float64 {
 	}
 	lo, hi := math.Min(a, b), math.Max(a, b)
 	step := TickStep(lo, hi, count)
-	dec := decimalsOf(step)
-	first := int(math.Ceil(lo/step - 1e-9))
-	last := int(math.Floor(hi/step + 1e-9))
+	dec := min(100, decimalsOf(step))
+	fi, la := math.Ceil(lo/step-1e-9), math.Floor(hi/step+1e-9)
+	// A span that is not finite, or a step that rounds to nothing, would loop for ever: give the two ends.
+	if !(la-fi <= 10000) {
+		return []float64{lo, hi}
+	}
+	first, last := int(fi), int(la)
 	out := []float64{}
 	for i := first; i <= last; i++ {
-		out = append(out, parseFixed(float64(i)*step, dec))
+		if dec >= 100 {
+			out = append(out, float64(i)*step)
+		} else {
+			out = append(out, parseFixed(float64(i)*step, dec))
+		}
 	}
 	return out
 }
@@ -67,7 +82,10 @@ func NiceDomain(a, b, count float64) (float64, float64) {
 			return 0, 1
 		}
 		pad := math.Abs(a) * 0.1
-		return a - pad, b + pad
+		if isFinite(a-pad) && isFinite(b+pad) {
+			return a - pad, b + pad
+		}
+		return a, b
 	}
 	lo, hi := math.Min(a, b), math.Max(a, b)
 	for i := 0; i < 2; i++ {
@@ -77,9 +95,13 @@ func NiceDomain(a, b, count float64) (float64, float64) {
 		if nlo == lo && nhi == hi {
 			break
 		}
+		// Rounding the top of 1.7e308 up to a multiple of the step overflows: keep the data's own end then.
+		if !isFinite(nlo) || !isFinite(nhi) {
+			break
+		}
 		lo, hi = nlo, nhi
 	}
-	dec := decimalsOf(TickStep(lo, hi, count)) + 1
+	dec := min(100, decimalsOf(TickStep(lo, hi, count))+1)
 	return parseFixed(lo, dec), parseFixed(hi, dec)
 }
 

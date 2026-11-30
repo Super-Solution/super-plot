@@ -39,6 +39,17 @@ function currencyOf(f: string): { code: string; compact: boolean; narrow: boolea
 
 export const isValueFormat = (v: unknown): v is ValueFormat => typeof v === 'string' && FORMAT_RE.test(v)
 
+/** A locale `Intl` accepts, else `en`: a host handing over `''`, `'not a locale'` or a number must not make a chart throw. */
+export function safeLocale(locale: unknown): string {
+  if (typeof locale !== 'string' || locale === '') return 'en'
+  try {
+    new Intl.NumberFormat(locale)
+    return locale
+  } catch {
+    return 'en'
+  }
+}
+
 const nfCache = new Map<string, Intl.NumberFormat>()
 function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
   const key = locale + JSON.stringify(opts)

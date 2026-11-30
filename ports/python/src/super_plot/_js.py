@@ -31,11 +31,14 @@ def is_finite_number(v: Any) -> bool:
         return False
 
 
+MAX_MAGNITUDE = 1e300
+
+
 def to_number(v: Any) -> float | None:
-    """A finite number from a number or a plain numeric string; None for anything else (empty strings included)."""
+    """A finite number from a number or a plain numeric string; None for anything else (empty strings and beyond ±1e300 included)."""
     if is_number(v):
         f = float(v)
-        return f if math.isfinite(f) else None
+        return f if math.isfinite(f) and abs(f) <= MAX_MAGNITUDE else None
     if isinstance(v, str):
         t = v.strip()
         if t == "":
@@ -49,7 +52,7 @@ def to_number(v: Any) -> float | None:
                 return None
         except (ValueError, OverflowError):
             return None
-        return f if math.isfinite(f) else None
+        return f if math.isfinite(f) and abs(f) <= MAX_MAGNITUDE else None
     return None
 
 

@@ -2,6 +2,21 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
+## 0.8.2
+
+Found by a QA pass that fed every chart type hostile inputs (about 8,000 random mutations of the example specs, odd sizes and locales, and 200 browser mount/resize/dispose cycles). Nothing here adds an option.
+
+### Fixed
+
+- **A width or height of `NaN` no longer hangs or draws NaN.** A size measured from a container with no size is `NaN`; `clamp(NaN)` stayed `NaN`, so the area, scatter, histogram and beeswarm charts never returned (a stuck tab) and the other charts drew paths made of `NaN`. A size that is not a number now means "not given": the default width and height are used.
+- **A locale `Intl` rejects no longer throws.** `renderToSvg(spec, { locale: '' })`, or any string `Intl` refuses, threw a `RangeError` from the number formatter in five chart types. The locale falls back to `en` once, where the options are read.
+- **Ticks and nice domains survive extreme spans.** An axis from -1e308 to 1e308 built an endless tick array (14 s, then `RangeError: Invalid array length`); a span of 1e-320 asked `toFixed` for more than 100 digits and threw; rounding the top of 1.7e308 up to a multiple of the step overflowed to `Infinity`. `linearTicks` and `niceDomain` halve before they subtract when the span overflows, cap the digits at 100, give the two ends when a step would loop for ever, and keep the data's own end when rounding would overflow. The Go and Python ports have the same guards.
+- **A number beyond ±1e300 counts as missing.** Sums, spans and midpoints of such values overflow to `Infinity`, and `scatter3d`, `surface` and `sankey` drew `NaN` and `Infinity`. `toNumber` (and its Go and Python twins) now returns `null` for them, so they are skipped and reported like text or `NaN`. The 3D box normalisation and the surface cell midpoint also halve before they subtract and add, so they cannot overflow below that limit (the results for ordinary values are bit-for-bit the same).
+
+### Tests
+
+- `tests/core/robustness.test.ts`: the cases above for every chart type. The Go and Python ports pass `npm run test:ports`.
+
 ## 0.8.1
 
 ### Changed

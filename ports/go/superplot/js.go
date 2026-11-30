@@ -34,12 +34,17 @@ func jsTrim(s string) string {
 
 func isFinite(f float64) bool { return !math.IsNaN(f) && !math.IsInf(f, 0) }
 
+// maxMagnitude is the largest magnitude a chart reads (the reference's MAX_MAGNITUDE): past it sums and spans overflow.
+const maxMagnitude = 1e300
+
+func isReadable(f float64) bool { return isFinite(f) && math.Abs(f) <= maxMagnitude }
+
 // toNumber is a finite number from a number or a plain numeric string; ok is false for anything else
 // (empty strings and booleans included).
 func toNumber(v any) (float64, bool) {
 	switch x := v.(type) {
 	case float64:
-		return x, isFinite(x)
+		return x, isReadable(x)
 	case string:
 		t := jsTrim(x)
 		if t == "" {
@@ -52,14 +57,14 @@ func toNumber(v any) (float64, bool) {
 				return 0, false
 			}
 			f, _ := new(big.Float).SetInt(n).Float64()
-			return f, isFinite(f)
+			return f, isReadable(f)
 		}
 		if decRe.MatchString(t) {
 			f, err := strconv.ParseFloat(t, 64)
 			if err != nil && !math.IsInf(f, 0) {
 				return 0, false
 			}
-			return f, isFinite(f)
+			return f, isReadable(f)
 		}
 	}
 	return 0, false

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chartCatalog, compilePlot, renderToSvg, type Scene } from '../../packages/core/src'
+import { chartCatalog, compilePlot, linearTicks, niceDomain, renderToSvg, type Scene } from '../../packages/core/src'
 
 const ok = (spec: unknown, o = {}): Scene => {
   const r = compilePlot(spec, o)
@@ -68,5 +68,41 @@ describe('performance', () => {
     const dots = Array.from({ length: 3000 }, (_, i) => ({ x: i % 97, y: (i * 31) % 211 }))
     expect(time(() => renderToSvg({ type: 'line', x: 'x', y: 'y', data: line }))).toBeLessThan(1500)
     expect(time(() => renderToSvg({ type: 'scatter', x: 'x', y: 'y', data: dots }))).toBeLessThan(1500)
+  })
+})
+
+describe('hostile inputs from a host or from data', () => {
+  const noBadNumbers = (svg: string): void => {
+    const attrs = [...svg.matchAll(/ (?:x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|d|points|transform|viewBox)="([^"]*)"/g)].map(m => m[1])
+    for (const a of attrs) expect(a).not.toMatch(/NaN|Infinity|undefined/)
+  }
+  it('a locale Intl rejects falls back to en instead of throwing', () => {
+    for (const locale of ['', 'not a locale', 'en_US_POSIX', '123']) {
+      for (const info of chartCatalog()) expect(() => renderToSvg(info.example, { locale })).not.toThrow()
+    }
+  })
+  it('a width or height of NaN means "not given", never a chart drawn at NaN (and never a hang)', () => {
+    for (const info of chartCatalog()) {
+      noBadNumbers(renderToSvg(info.example, { width: NaN }))
+      noBadNumbers(renderToSvg(info.example, { height: NaN }))
+    }
+  })
+  it('ticks and nice domains survive spans that overflow, tiny spans and non-finite ends', () => {
+    expect(linearTicks(-1e308, 1e308, 5)).toEqual([-1e308, -5e307, 0, 5e307, 1e308])
+    expect(linearTicks(0, 1e308, 5).every(Number.isFinite)).toBe(true)
+    expect(linearTicks(1e-320, 3e-320, 5).length).toBeGreaterThan(1)
+    expect(linearTicks(-Infinity, 3, 5)).toEqual([-Infinity, 3])
+    expect(niceDomain(-1e308, 1e308, 5).every(Number.isFinite)).toBe(true)
+    expect(niceDomain(1.7e308, 1.7e308, 5).every(Number.isFinite)).toBe(true)
+    expect(niceDomain(1e-320, 3e-320, 5).every(Number.isFinite)).toBe(true)
+  })
+  it('values beyond 1e300 count as missing instead of overflowing sums and spans', () => {
+    const data = (v: number) => [{ a: 1, b: 2, c: 3 }, { a: 2, b: 3, c: v }, { a: 3, b: 5, c: 4 }, { a: 4, b: 6, c: 7 }]
+    for (const v of [1e308, -1e308, 1e301]) {
+      noBadNumbers(renderToSvg({ type: 'bar', x: 'a', y: 'c', data: data(v) }))
+      noBadNumbers(renderToSvg({ type: 'scatter3d', x: 'a', y: 'b', z: 'c', data: data(v) }))
+      noBadNumbers(renderToSvg({ type: 'surface', x: 'a', y: 'b', z: 'c', data: data(v) }))
+      noBadNumbers(renderToSvg({ type: 'sankey', from: 'a', to: 'b', value: 'c', data: data(v).map(r => ({ ...r, a: `n${r.a}`, b: `m${r.b}` })) }))
+    }
   })
 })

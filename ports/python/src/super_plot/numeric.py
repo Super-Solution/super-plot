@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+import sys
 from typing import Iterable, Sequence
 
 from . import _fdlibm
@@ -17,6 +18,9 @@ _E2 = math.sqrt(2)
 def tick_step(start: float, stop: float, count: float) -> float:
     """A "nice" step (1, 2 or 5 times a power of ten) giving about `count` intervals."""
     step0 = abs(stop - start) / max(1, count)
+    # The span itself can overflow (-1e308 to 1e308): halve both ends first, which is exact.
+    if step0 == math.inf and math.isfinite(start) and math.isfinite(stop):
+        step0 = abs(stop / 2 - start / 2) / (max(1, count) / 2)
     if not (step0 > 0) or not math.isfinite(step0):
         return 1.0
     step1 = pow10(math.floor(_fdlibm.log10(step0)))
@@ -27,7 +31,7 @@ def tick_step(start: float, stop: float, count: float) -> float:
         step1 *= 5
     elif err >= _E2:
         step1 *= 2
-    return step1
+    return step1 if math.isfinite(step1) else sys.float_info.max
 
 
 def _decimals(step: float) -> int:
@@ -40,10 +44,13 @@ def linear_ticks(a: float, b: float, count: float) -> list[float]:
         return [a]
     lo, hi = min(a, b), max(a, b)
     step = tick_step(lo, hi, count)
-    dec = _decimals(step)
+    dec = min(100, _decimals(step))
     first = math.ceil(lo / step - 1e-9)
     last = math.floor(hi / step + 1e-9)
-    return [float(to_fixed(i * step, dec)) for i in range(first, last + 1)]
+    # A span that is not finite, or a step that rounds to nothing, would loop for ever: give the two ends.
+    if not (last - first <= 10000):
+        return [lo, hi]
+    return [i * step if dec >= 100 else float(to_fixed(i * step, dec)) for i in range(first, last + 1)]
 
 
 def nice_domain(a: float, b: float, count: float) -> tuple[float, float]:
@@ -52,7 +59,7 @@ def nice_domain(a: float, b: float, count: float) -> tuple[float, float]:
         if a == 0:
             return (0.0, 1.0)
         pad = abs(a) * 0.1
-        return (a - pad, b + pad)
+        return (a - pad, b + pad) if math.isfinite(a - pad) and math.isfinite(b + pad) else (a, b)
     lo, hi = min(a, b), max(a, b)
     for _ in range(2):
         step = tick_step(lo, hi, count)
@@ -60,8 +67,11 @@ def nice_domain(a: float, b: float, count: float) -> tuple[float, float]:
         nhi = math.ceil(hi / step - 1e-9) * step
         if nlo == lo and nhi == hi:
             break
+        # Rounding the top of 1.7e308 up to a multiple of the step overflows: keep the data's own end then.
+        if not math.isfinite(nlo) or not math.isfinite(nhi):
+            break
         lo, hi = nlo, nhi
-    dec = _decimals(tick_step(lo, hi, count)) + 1
+    dec = min(100, _decimals(tick_step(lo, hi, count)) + 1)
     return (float(to_fixed(lo, dec)), float(to_fixed(hi, dec)))
 
 
