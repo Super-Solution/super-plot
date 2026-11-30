@@ -105,4 +105,12 @@ describe('hostile inputs from a host or from data', () => {
       noBadNumbers(renderToSvg({ type: 'sankey', from: 'a', to: 'b', value: 'c', data: data(v).map(r => ({ ...r, a: `n${r.a}`, b: `m${r.b}` })) }))
     }
   })
+  it('an axis spanning a tiny range needs more decimals than Intl accepts and still renders', () => {
+    for (const v of [1e-320, 1e-310, 1e-200, 1e-30]) {
+      const data = [{ a: v, b: 1 }, { a: 2 * v, b: 2 }]
+      for (const format of ['auto', 'fixed:20', 'percent', 'currency:USD', 'integer']) {
+        noBadNumbers(renderToSvg({ type: 'line', x: 'a', y: 'b', format, data }))
+      }
+    }
+  })
 })

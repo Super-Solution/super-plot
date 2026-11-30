@@ -8,6 +8,7 @@ Found by running axe-core over every chart type (light and dark, 360 and 900 px 
 
 ### Fixed
 
+- **An axis over a very small span no longer throws.** Ticks over a range such as `1e-200 … 2e-200` need more decimals than `Intl.NumberFormat` accepts (0–20), so `renderToSvg`, `plot_render_svg` and the chart component threw a `RangeError` instead of drawing. The digit counts are now clamped to that range before formatting.
 - **A chart whose marks take keyboard focus is a labelled group, not an image.** The root `<svg>` was `role="img"` with focusable marks inside it, which screen readers cannot reach (axe `nested-interactive`). It is now `role="group"` with the same title and description; a chart with nothing focusable, and every static `renderToSvg` of a non-interactive scene, stays `role="img"`.
 - **The tooltip is a tooltip only while it shows.** The empty hidden `<div class="sp-tip" role="tooltip">` had no accessible name (axe `aria-tooltip-name`). `role="tooltip"` is set when it shows and removed when it hides.
 

@@ -51,7 +51,20 @@ export function safeLocale(locale: unknown): string {
 }
 
 const nfCache = new Map<string, Intl.NumberFormat>()
-function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+/** `Intl.NumberFormat` refuses digits that are not whole numbers from 0 to 20; a tick step computed from an extreme or empty domain can be NaN, negative or huge. */
+function safeDigits(opts: Intl.NumberFormatOptions): Intl.NumberFormatOptions {
+  const fix = (n: number | undefined): number | undefined => (n === undefined ? undefined : Number.isFinite(n) ? Math.min(20, Math.max(0, Math.floor(n))) : 0)
+  const min = fix(opts.minimumFractionDigits)
+  const max = fix(opts.maximumFractionDigits)
+  return {
+    ...opts,
+    ...(min !== undefined ? { minimumFractionDigits: max !== undefined ? Math.min(min, max) : min } : {}),
+    ...(max !== undefined ? { maximumFractionDigits: max } : {})
+  }
+}
+
+function nf(locale: string, requested: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const opts = safeDigits(requested)
   const key = locale + JSON.stringify(opts)
   let f = nfCache.get(key)
   if (!f) {
