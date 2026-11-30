@@ -11,6 +11,7 @@ import { linearTicks, toNumber } from '../util/num.js'
 import { formatPercent, tickFormatter } from '../util/format.js'
 import { clip, fit } from '../util/text.js'
 import { fmtList, formatter, lead } from './shared.js'
+import { own } from '../util/own.js'
 
 export interface BulletRow {
   key: string
@@ -67,7 +68,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
   const tKey = typeof s.target === 'string' ? s.target : undefined
   const colors = (s.colors ?? {}) as Record<string, string>
   const series: SeriesInfo[] = [{ key: vKey, label: clip(vKey, 60), color: c.seriesColor(vKey, 0), hidden: c.hidden.has(vKey) }]
-  if (tKey && tKey !== vKey) series.push({ key: tKey, label: clip(tKey, 60), color: colors[tKey] ?? c.c('text'), hidden: c.hidden.has(tKey) })
+  if (tKey && tKey !== vKey) series.push({ key: tKey, label: clip(tKey, 60), color: own(colors, tKey) ?? c.c('text'), hidden: c.hidden.has(tKey) })
   const vColor = series[0].color
   const tColor = series[1]?.color ?? c.c('text')
   const fmt = c.format

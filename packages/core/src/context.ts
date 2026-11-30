@@ -8,6 +8,7 @@ import { fit, clip, wrap } from './util/text.js'
 import { parseHex } from './util/color.js'
 import { valueFormatter } from './util/format.js'
 import { DEFAULT_STRINGS, fillString, type UiStringKey } from './strings.js'
+import { own } from './util/own.js'
 
 /** Row object to its index in the spec's data after `transform`; `compilePlot` sets it for the rows it draws. */
 const ROW_INDEX = new WeakMap<object, number>()
@@ -158,13 +159,13 @@ export class ChartCtx<S extends Record<string, any> = Record<string, any>> {
 
   /** Colour for a series: spec override first, then the palette by position. */
   seriesColor(key: string, index: number): string {
-    const o = (this.spec.colors as Record<string, string> | undefined)?.[key]
+    const o = own(this.spec.colors as Record<string, string> | undefined, key)
     return o ?? seriesVar(this.env.theme, index)
   }
 
   /** Plain hex for a series, for maths (label contrast, interpolation). */
   seriesHex(key: string, index: number): string {
-    const o = (this.spec.colors as Record<string, string> | undefined)?.[key]
+    const o = own(this.spec.colors as Record<string, string> | undefined, key)
     const p = this.env.theme.palette
     return o && parseHex(o) ? o : resolveVars(p[((index % p.length) + p.length) % p.length])
   }
@@ -175,8 +176,8 @@ export class ChartCtx<S extends Record<string, any> = Record<string, any>> {
     }
     const dashes = (this.spec.dashes ?? {}) as Record<string, string>
     return keys.map((key, i) => {
-      const dash = DASH_PATTERNS[dashes[key] ?? 'solid']
-      return { key, label: clip(labels?.[key] ?? key, 60), color: this.seriesColor(key, i), hidden: this.hidden.has(key), ...(dash ? { dash } : {}) }
+      const dash = DASH_PATTERNS[own(dashes, key) ?? 'solid']
+      return { key, label: clip(own(labels, key) ?? key, 60), color: this.seriesColor(key, i), hidden: this.hidden.has(key), ...(dash ? { dash } : {}) }
     })
   }
 

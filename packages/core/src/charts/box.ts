@@ -10,6 +10,7 @@ import { distinct } from '../data.js'
 import { mean, quantile, toNumber } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { formatter, lead, fmtList } from './shared.js'
+import { own } from '../util/own.js'
 
 export interface BoxStats { n: number; min: number; q1: number; median: number; q3: number; max: number; mean: number; lowWhisker: number; highWhisker: number; outliers: number[] }
 
@@ -123,7 +124,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   const out: Mark[] = []
   for (const k of keys) {
     const st = stats.get(k)!
-    const col = (s.colors?.[k] as string | undefined) ?? c.seriesColor(String(s.y), 0)
+    const col = own(s.colors as Record<string, string> | undefined, k) ?? c.seriesColor(String(s.y), 0)
     const mid = cats.at(k)
     const P = (v: number): number => vScale.at(v)
     const rect = (a: number, b: number, extra: Partial<Mark> = {}): Mark => horizontal

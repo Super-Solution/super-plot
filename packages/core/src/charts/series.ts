@@ -16,6 +16,7 @@ import { fmtList, formatter, lead } from './shared.js'
 import { intervalCheck, intervalFields, intervalText, logDomain, logNonPositive, refuseLog, scaleField, zeroBaselineScale } from './extras.js'
 import { axisInk, breakCheck, breakField, breakNote, brokenScale, drawBreak, dualCheck, dualFields, dualNote, rightCols } from './valueaxes.js'
 import { valueFormatter } from '../util/format.js'
+import { own } from '../util/own.js'
 
 interface Pnt { xv: number | string; px: number; y: number | null; y0?: number; y1?: number }
 
@@ -111,7 +112,7 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
   const noteCols = (s.notes ?? {}) as Record<string, string>
   if (Object.keys(noteCols).length) {
     for (const o of obs) {
-      const col = noteCols[o.s]
+      const col = own(noteCols, o.s)
       const raw = col === undefined ? undefined : o.row[col]
       const text = typeof raw === 'string' ? raw.trim().slice(0, 200) : ''
       const k = xKeyOf(o.x)
@@ -284,7 +285,7 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
   const byKey = (s.splits ?? {}) as Record<string, string[]>
   const pieces = new Map<string, Map<number | string, number>>()
   const piecesOf = (k: string): Map<number | string, number> | undefined => {
-    const raw = [...((s.splitAt ?? []) as string[]), ...(byKey[k] ?? [])]
+    const raw = [...((s.splitAt ?? []) as string[]), ...(own(byKey, k) ?? [])]
     if (!raw.length) return undefined
     let m = pieces.get(k)
     if (!m) {
@@ -304,7 +305,7 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
     return cutOf ? joined(pts).flatMap(run => run.reduce<T[][]>((out, p, i) => (i > 0 && cutOf.get(p.xv!) !== cutOf.get(run[i - 1].xv!) ? out.push([p]) : out[out.length - 1].push(p), out), [[run[0]]])) : joined(pts)
   }
   const widths = (s.widths ?? {}) as Record<string, number>
-  const widthOf = (k: string): number => widths[k] ?? c.theme.lineWidth
+  const widthOf = (k: string): number => own(widths, k) ?? c.theme.lineWidth
   // `curves` gives a series its own curve; the others use `curve`.
   const curves = (s.curves ?? {}) as Record<string, Curve>
   // Areas: draw the first series first so later ones sit above.
@@ -312,7 +313,7 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
     const si = keys.indexOf(k)
     const all = c.rowsOf([...(rowsAt.get(k)?.values() ?? [])].flat())
     const color = series[si].color
-    const curve = curves[k] ?? curveAll
+    const curve = own(curves, k) ?? curveAll
     if (band) {
       const bp = xs.map(x => {
         const a = lowV.get(k)?.get(x)

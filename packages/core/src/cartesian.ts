@@ -12,6 +12,7 @@ import { toNumber } from './util/num.js'
 import { timeTickList } from './scale.js'
 import { tickLabel } from './util/time.js'
 import { tickFormatter, valueFormatter } from './util/format.js'
+import { own } from './util/own.js'
 
 export interface AxisTick { key: number | string; label: string }
 
@@ -384,7 +385,7 @@ export function valueAxis(c: ChartCtx, scale: LinearScale, o: ValueAxisOptions):
 /** A categorical axis: one label per band. */
 export function bandAxis(scale: BandScale, labels: Record<string, string>, title?: string, locale = 'en'): Axis {
   const dates = dateLabels(scale.domain, labels, locale)
-  return { scale, title, grid: false, ticks: () => scale.domain.map(k => ({ key: k, label: dates?.[k] ?? labels[k] ?? k })) }
+  return { scale, title, grid: false, ticks: () => scale.domain.map(k => ({ key: k, label: own(dates, k) ?? own(labels, k) ?? k })) }
 }
 
 const ISO_BUCKET = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):00:00(?:\.000)?Z)?$/

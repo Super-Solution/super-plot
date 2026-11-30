@@ -10,6 +10,7 @@ import { quantile, r2 } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { boxStats, checkPoints, groups, pointMarks, pointsMode } from './box.js'
 import { formatter, lead, fmtList } from './shared.js'
+import { own } from '../util/own.js'
 
 /**
  * How many points a density is evaluated at, evenly spaced from the smallest to the largest value, both ends
@@ -154,7 +155,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   for (const k of keys) {
     const st = stats.get(k)!
     const d = dens.get(k)!
-    const col = (s.colors?.[k] as string | undefined) ?? c.seriesColor(String(s.y), 0)
+    const col = own(s.colors as Record<string, string> | undefined, k) ?? c.seriesColor(String(s.y), 0)
     const mid = cats.at(k)
     const top = peak(d)
     const w = (v: number): number => (top > 0 ? (half * densityAt(d, v)) / top : 0)

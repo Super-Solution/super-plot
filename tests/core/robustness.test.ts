@@ -113,4 +113,22 @@ describe('hostile inputs from a host or from data', () => {
       }
     }
   })
+  it('a category named after an Object.prototype member does not find a colour, width, curve or label in the spec', () => {
+    // Every key below comes from the data; `colors`, `widths`, `curves`, `splits` and `labels` are plain objects.
+    for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) {
+      const rows = [{ a: name, b: 1, c: 3, d: 'z' }, { a: 'other', b: 2, c: 5, d: 'y' }]
+      const specs: Record<string, unknown>[] = [
+        { type: 'beeswarm', colors: {}, x: 'b', series: 'a', data: rows },
+        { type: 'waffle', colors: {}, label: 'a', value: 'b', data: rows },
+        { type: 'sankey', colors: {}, from: 'a', to: 'd', value: 'b', data: rows },
+        { type: 'violin', colors: {}, x: 'a', y: 'b', data: rows },
+        { type: 'box', colors: {}, x: 'a', y: 'b', data: rows },
+        { type: 'chord', colors: {}, from: 'a', to: 'd', value: 'b', data: rows },
+        { type: 'line', x: 'c', y: ['b'], series: 'a', widths: {}, curves: {}, splits: {}, data: rows },
+        { type: 'bar', x: 'a', y: 'b', colors: {}, data: rows },
+        { type: 'bullet', value: 'b', target: 'c', x: 'a', colors: {}, data: rows },
+      ]
+      for (const spec of specs) noBadNumbers(renderToSvg(spec as never))
+    }
+  })
 })
