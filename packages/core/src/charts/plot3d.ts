@@ -202,6 +202,7 @@ function scatter3dCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const s = c.spec
   const all = points3d(s)
   const keys = s.series ? distinct(all.map(p => p.s)) : []
+  const keyAt = new Map(keys.map((k, i) => [k, i]))
   const series = c.makeSeries(keys)
   const show = all.filter(p => !c.hidden.has(p.s))
   const frame = c.frame({ series, autoSide: 'top' })
@@ -220,7 +221,7 @@ function scatter3dCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const sizes = extent(show.map(p => p.size).filter((v): v is number => v !== null))
   const exact = exactFormatter(c.locale)
   const zf = s.format ? c.format : exact
-  const color = (p: P3): string => (s.series ? series[keys.indexOf(p.s)].color : c.seriesColor(String(s.z), 0))
+  const color = (p: P3): string => (s.series ? series[keyAt.get(p.s)!].color : c.seriesColor(String(s.z), 0))
   const placed = show.map(p => ({ p, q: project3d(view, toBox(ax.x, p.x), toBox(ax.y, p.y), toBox(ax.z, p.z)) }))
   // Painter's order: far first; ties keep the data order, so the same spec always gives the same scene.
   placed.sort((a, b) => a.q.z - b.q.z || a.p.i - b.p.i)

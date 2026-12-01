@@ -337,6 +337,7 @@ function bubbleCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const geo = geoOf(s)
   const all = places(s, geo)
   const keys = s.series ? distinct(all.map(p => p.s)) : []
+  const keyAt = new Map(keys.map((k, i) => [k, i])) // not `keys.indexOf` per point: a series per row was quadratic
   const series = c.makeSeries(keys)
   const show = all.filter(p => !c.hidden.has(p.s))
   const frame = c.frame({ series, autoSide: 'top' })
@@ -347,7 +348,7 @@ function bubbleCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const input = mapView(c, frame, focus, 0)
   const view = makeView(input)
   const fmt = c.format
-  const color = (p: Place): string => (s.series ? series[keys.indexOf(p.s)].color : c.seriesColor(String(s.size ?? 'value'), 0))
+  const color = (p: Place): string => (s.series ? series[keyAt.get(p.s)!].color : c.seriesColor(String(s.size ?? 'value'), 0))
   // Largest first, so small bubbles stay on top and reachable.
   const order = [...show].sort((a, b) => (b.size ?? 0) - (a.size ?? 0))
   const points: PointDraw[] = order.map(p => {
@@ -429,6 +430,7 @@ function columnCompile(c: ChartCtx): { series: SeriesInfo[] } {
     rows.push({ p: { lng: p.lng, lat: p.lat, name: s.label ? String(r[s.label] ?? '') : p.name ?? (s.region ? String(r[s.region] ?? '') : ''), size: v, s: s.series ? String(r[s.series] ?? '') : '', row: r }, v })
   }
   const keys = s.series ? distinct(rows.map(x => x.p.s)) : []
+  const keyAt = new Map(keys.map((k, i) => [k, i]))
   const series = c.makeSeries(keys)
   const show = rows.filter(x => !c.hidden.has(x.p.s))
   const frame = c.frame({ series, autoSide: 'top' })
@@ -439,7 +441,7 @@ function columnCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const fmt = c.format
   const width = show.length > 400 ? 3 : show.length > 120 ? 5 : 8
   const columns: ColumnDraw[] = show.map(({ p, v }) => {
-    const fill = s.series ? series[keys.indexOf(p.s)].color : c.seriesColor(String(s.value), 0)
+    const fill = s.series ? series[keyAt.get(p.s)!].color : c.seriesColor(String(s.value), 0)
     return {
       lng: p.lng, lat: p.lat, height: max > 0 ? 0.01 + 0.36 * (v / max) : 0.01, width, fill,
       tip: { title: clip(p.name, 60) || undefined, rows: [{ label: String(s.value), value: fmt(v), color: fill }, ...(s.series ? [{ label: String(s.series), value: clip(p.s, 40) }] : [])] },
@@ -544,6 +546,7 @@ function flowCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const geo = geoOf(s)
   const all = flows(s, geo)
   const keys = s.series ? distinct(all.map(f => f.s)) : []
+  const keyAt = new Map(keys.map((k, i) => [k, i]))
   const series = c.makeSeries(keys)
   const show = all.filter(f => !c.hidden.has(f.s))
   const frame = c.frame({ series, autoSide: 'top' })
@@ -555,7 +558,7 @@ function flowCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const fmt = c.format
   const label = (f: Flow): string => `${clip(f.from || 'origin', 30)} → ${clip(f.to || 'destination', 30)}`
   const arcs: ArcDraw[] = show.map(f => {
-    const stroke = s.series ? series[keys.indexOf(f.s)].color : c.seriesColor(String(s.value ?? 'flow'), 0)
+    const stroke = s.series ? series[keyAt.get(f.s)!].color : c.seriesColor(String(s.value ?? 'flow'), 0)
     return {
       from: f.a, to: f.b, height: arcHeight(f.a, f.b, view.kind === 'globe' ? 1 : 0.9), width: f.v === null || max === 0 ? 1.6 : 1 + 5 * Math.sqrt(f.v / max), stroke, opacity: 0.85,
       tip: { title: label(f), rows: [...(f.v !== null ? [{ label: String(s.value), value: fmt(f.v), color: stroke }] : []), ...(s.series ? [{ label: String(s.series), value: clip(f.s, 40) }] : [])] },

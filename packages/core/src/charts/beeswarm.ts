@@ -79,6 +79,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   const s = c.spec
   const pts = points(s)
   const keys = distinct(pts.map(p => p.s))
+  const keyAt = new Map(keys.map((k, i) => [k, i])) // not `keys.indexOf` per point: a series per row was quadratic
   const lanes = distinct(pts.map(p => p.g))
   const series = c.makeSeries(keys)
   let show = pts.filter(p => !c.hidden.has(p.s))
@@ -132,7 +133,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
         overflow++
         y = Math.sign(y) * Math.max(0, half - rs[k])
       }
-      const si = keys.indexOf(p.s)
+      const si = keyAt.get(p.s)!
       const color = series[si].color
       const title = clip(p.name ?? (keys.length > 1 ? series[si].label : lane), 60) || undefined
       const rows = [

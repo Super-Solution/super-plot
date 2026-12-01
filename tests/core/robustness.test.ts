@@ -153,7 +153,13 @@ describe('a chart at the row limit draws instead of overflowing the stack or sta
     draws({ type: 'scatter', x: 'x', y: 'y', series: 'id', trend: 'linear', data: rows(i => ({ x: i % 101, y: i % 53, id: `s${i}` })) })
     draws({ type: 'bump', x: 'x', y: 'y', series: 'id', data: rows(i => ({ x: `x${i}`, y: i % 53, id: `s${i}` })) })
     draws({ type: 'treemap', label: 'l', value: 'v', group: 'g', data: rows(i => ({ l: `l${i}`, v: 1 + (i % 7), g: `g${i}` })) })
+    // The maps, scatter3d and beeswarm gave every point its own series colour the same way (10 s, 6 s and 3 s).
+    for (const type of ['bubble-map', 'column-map', 'scatter3d', 'beeswarm']) {
+      const example = chartCatalog().find(c => c.type === type)!.example as { data: Record<string, unknown>[] }
+      const data = rows(i => Object.fromEntries(Object.entries(example.data[i % example.data.length]).map(([k, v]) => [k, typeof v === 'string' ? `${v}-${i}` : v])))
+      draws({ ...example, data })
+    }
     // Quadratic code took half a minute here; linear code takes about a second. The bound is loose for a slow runner.
-    expect(performance.now() - t0).toBeLessThan(15_000)
+    expect(performance.now() - t0).toBeLessThan(20_000)
   })
 })
