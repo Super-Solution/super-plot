@@ -22,7 +22,7 @@ const cases = {
   'web base, no chart': [`import { SuperPlot } from '${web}/base'; new SuperPlot(document.body, {})`, 51.5],
   'web base+bar+line': [`import { SuperPlot } from '${web}/base'; import { registerChart } from '${core}/base'; import { bar, line } from '${core}/charts'; registerChart(bar); registerChart(line); new SuperPlot(document.body, {})`, 77],
   'web base+basic': [`import { SuperPlot } from '${web}/base'; import { registerCharts } from '${core}/base'; import { basicCharts } from '${core}/charts/basic'; registerCharts(basicCharts); new SuperPlot(document.body, {})`, 91.5],
-  'web full': [`import { SuperPlot } from '${web}'; new SuperPlot(document.body, {})`, 166.5],
+  'web full': [`import { SuperPlot } from '${web}'; new SuperPlot(document.body, {})`, 166.6],
   'chat plugin': [`import { createPlotChatPlugin } from '@supersolutions/super-plot-chat-plugin'; console.log(createPlotChatPlugin())`, 176.8]
 }
 

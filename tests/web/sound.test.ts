@@ -107,6 +107,21 @@ describe('sonifyNotes (pure)', () => {
     expect(Math.max(...p.notes.map(n => n.frequency))).toBeLessThanOrEqual(600)
     expect(sonifyNotes(scene(long))).toEqual(sonifyNotes(scene(long)))
   })
+
+  it('options that are not usable numbers fall back instead of throwing or producing notes Web Audio would refuse', () => {
+    const line = { type: 'line', x: 'x', y: 'y', data: Array.from({ length: 30 }, (_, i) => ({ x: i, y: Math.sin(i / 3) })) }
+    expect(sonifyNotes(scene(line), { maxNotes: 1 }).notes).toHaveLength(1)
+    for (const maxNotes of [0, -5, 1.5, -Infinity]) expect(sonifyNotes(scene(line), { maxNotes }).notes).toHaveLength(1)
+    expect(sonifyNotes(scene(line), { maxNotes: NaN }).notes).toHaveLength(30)
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      for (const opts of [{ minFrequency: bad }, { maxFrequency: bad }, { duration: bad }]) {
+        const plan = sonifyNotes(scene(line), opts)
+        expect(Number.isFinite(plan.duration)).toBe(true)
+        for (const n of plan.notes) { expect(Number.isFinite(n.frequency)).toBe(true); expect(Number.isFinite(n.time)).toBe(true); expect(Number.isFinite(n.duration)).toBe(true) }
+      }
+    }
+    expect(Math.max(...sonifyNotes(scene(line), { minFrequency: 100, maxFrequency: 1e308 }).notes.map(n => n.frequency))).toBeLessThanOrEqual(20000)
+  })
 })
 
 describe('plot.sonify()', () => {
@@ -140,6 +155,17 @@ describe('plot.sonify()', () => {
     expect(c.playing).toBe(false)
     expect(ac.closed).toBe(true)
     expect(live.textContent).toBe('Finished playing Visits.')
+  })
+
+  it('a volume that is not a number plays at the default instead of being refused by Web Audio', () => {
+    vi.useFakeTimers()
+    ;(window as { AudioContext?: unknown }).AudioContext = FakeAudio
+    const p = new SuperPlot(host, line, { width: 600, height: 400 })
+    for (const volume of [NaN, Infinity, -Infinity]) {
+      FakeAudio.made = []
+      p.sonify({ volume }).stop()
+      expect(Number.isFinite(FakeAudio.made[0].gains[0].value)).toBe(true)
+    }
   })
 
   it('reads its announcements from the strings option', async () => {
