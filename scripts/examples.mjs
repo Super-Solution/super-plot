@@ -29,7 +29,10 @@ if (process.argv.includes('--build')) process.exit(0)
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }
 createServer((req, res) => {
-  let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '')
+  let p
+  // A target such as `//`, `/%` or `http://[` is not a page; without this one such request would end the server.
+  try { p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '') }
+  catch { res.writeHead(400).end('bad request'); return }
   if (p.endsWith('/')) p += 'index.html'
   const f = join(out, p)
   if (!f.startsWith(out) || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404).end('not found'); return }
