@@ -26,4 +26,14 @@ describe('default SVG ids', () => {
     expect(ids(svg).slice(0, 2)).toEqual(['rev-t', 'rev-d'])
     expect(svg).toContain('aria-labelledby="rev-t rev-d"')
   })
+  it('idPrefix cannot end an attribute: quotes, brackets and spaces become underscores', () => {
+    const svg = renderToSvg(bar, { idPrefix: '"><script>x</script> a' })
+    expect(svg).not.toContain('<script')
+    expect(ids(svg).slice(0, 2)).toEqual(['___script_x__script__a-t', '___script_x__script__a-d'])
+  })
+  it('control characters in a title or label are replaced, so the file stays well-formed XML', () => {
+    const svg = renderToSvg({ ...bar, title: 'a\u0000b\u0001c\ufffed', data: [{ k: 'x\u001fy', v: 3 }] })
+    expect(svg).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/)
+    expect(svg).toContain('a\ufffdb\ufffdc\ufffdd')
+  })
 })

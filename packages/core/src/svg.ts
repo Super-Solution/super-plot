@@ -14,7 +14,7 @@ export interface SvgOptions {
    * Prefix for element ids (`<prefix>-t` title, `-d` description, `-p0` texture, `-c<hash>` clip). Default: `sp` plus a
    * hash of the drawing, so two different charts on one page never share an id (an `aria-labelledby` that points at
    * another chart's title reads the wrong chart), while the same scene always writes the same bytes. Pass your own to
-   * name them yourself.
+   * name them yourself (anything but letters, digits and `_ . : -` becomes `_`).
    */
   idPrefix?: string
   /** Font stack for the root element. */
@@ -22,7 +22,10 @@ export interface SvgOptions {
 }
 
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-export const escapeXml = (s: string): string => s.replace(/[&<>"']/g, c => ESC[c])
+// XML 1.0 cannot hold most control characters or U+FFFE/U+FFFF: one in a title or a label makes the whole file fail to
+// parse (an <img> shows nothing, a file opener an error). They become U+FFFD, the replacement character.
+const NOT_XML = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g
+export const escapeXml = (s: string): string => s.replace(/[&<>"']/g, c => ESC[c]).replace(NOT_XML, '\ufffd')
 
 /** FNV-1a, base 36: a short deterministic id for a string (also the hydration key of server-rendered SVG). */
 export function svgKey(s: string): string {
@@ -36,8 +39,9 @@ const n = (v: number): string => (Number.isFinite(v) ? String(Math.round(v * 100
 /** Serialise a scene to a standalone SVG string. Deterministic: same scene, same bytes. */
 export function renderSvg(scene: Scene, options: SvgOptions = {}): string {
   // No prefix given: probe once with a fixed one and use a hash of that markup (content-derived, so deterministic).
-  const id = options.idPrefix
-  if (id === undefined) return renderSvg(scene, { ...options, idPrefix: `sp${svgKey(renderSvg(scene, { ...options, idPrefix: 'sp' }))}` })
+  if (options.idPrefix === undefined) return renderSvg(scene, { ...options, idPrefix: `sp${svgKey(renderSvg(scene, { ...options, idPrefix: 'sp' }))}` })
+  // An id is a token inside aria-labelledby and url(#...): a quote, space or bracket in a host's prefix would end the attribute.
+  const id = String(options.idPrefix).replace(/[^\w.:-]/g, '_')
   const rv = options.resolveVars ? resolveVars : (s: string): string => s
   const interactive = options.interactive === true
   const font = rv(options.font ?? 'system-ui, sans-serif')
