@@ -8,7 +8,7 @@ Found by running axe-core over every chart type (light and dark, 360 and 900 px 
 
 ### Changed
 
-- `@supersolutions/super-plot-chat-plugin` depends on `@supersolutions/super-protocol` 0.4.2 (it was 0.4.1), the version Super Chat 0.5.1 uses, so a project with the plugin and Super Chat still installs one copy of the protocol. The vendored copy of the protocol's `plot_card` cases (`tests/plugin/plot-card.cases.json`) is replaced with the cases of the published 0.4.2: the same inputs, one case more (65), and every refusal now also carries `issues` with a stable `code`. No chart or rendering behaviour changes.
+- `@supersolutions/super-plot-chat-plugin` depends on `@supersolutions/super-protocol` 0.4.2 (it was 0.4.1), the version Super Chat 0.5.1 uses, so a project with the plugin and Super Chat still installs one copy of the protocol. The vendored copy of the protocol's `plot_card` cases (`tests/plugin/plot-card.cases.json`) is replaced with the cases of the published 0.4.2: the same inputs, one case more (65), and every refusal now also carries `issues` with a stable `code`. The chat plugin bundles the protocol, which grew, so its size budget rises to 177.6 KB gzip (measured 177.4, was 176.8). No chart or rendering behaviour changes.
 
 
 ### Fixed

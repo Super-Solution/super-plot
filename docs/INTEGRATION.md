@@ -56,7 +56,7 @@ measured on the built packages, as an app imports them). `npm run gate` fails wh
 | web `/base` + bar + line | | 76.9 |
 | web `/base` + `/charts/basic` | | 91.4 |
 | web `.` (everything) | | 166.6 |
-| chat plugin `.` | web `.`, the `super.plot` card and the agent tools (including the `plot_suggest` rules) | 176.8 |
+| chat plugin `.` | web `.`, the `super.plot` card and the agent tools (including the `plot_suggest` rules) | 177.4 |
 
 Core entry points that are not chart groups: `/charts` (every chart), `/transforms` (the steps, `TRANSFORM_DOCS`,
 `filterRow`, `bucket`), `/canvas` (`drawScene`, `drawHover`, `buildHitIndex`, `resolveColor`, `drawPatternTile`: draw
