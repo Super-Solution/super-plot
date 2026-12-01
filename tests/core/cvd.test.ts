@@ -138,3 +138,12 @@ describe('design system themes', () => {
     expect(fill({ axis: 'y', value: 2, label: 'Mean', by: 'assistant', tone: 'negative' })).toBe('var(--sp-negative, #C2362B)')
   })
 })
+
+describe('colour reading time', () => {
+  it('a long run of digits that is not a colour is refused in one pass (it took seconds, growing with the square)', () => {
+    const started = Date.now()
+    expect(parseColor(`rgb(${'0'.repeat(200_000)}x, 0, 0)`)).toBeNull()
+    expect(parseColor(`rgb(${'0'.repeat(200_000)}, 0, 0)`)).not.toBeNull()
+    expect(Date.now() - started).toBeLessThan(1500)
+  })
+})

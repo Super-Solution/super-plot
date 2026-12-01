@@ -41,7 +41,7 @@ const NAMES: Record<string, string> = {
 
 const num = (s: string, scale: number): number | null => {
   const t = s.trim()
-  if (!/^-?\d*\.?\d+%?$/.test(t)) return null
+  if (!/^-?(?:\d*\.)?\d+%?$/.test(t)) return null
   const n = parseFloat(t)
   return t.endsWith('%') ? (n / 100) * scale : n
 }
