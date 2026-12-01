@@ -1,5 +1,5 @@
 {
-  "$comment": "COPY of the plot_card cases of super-protocol 0.4.1 (conformance/protocol.v1.json at tag v0.4.1). Do not edit: replace with the protocol's own data when the pinned protocol changes.",
+  "$comment": "COPY of the plot_card cases of super-protocol 0.4.2 (conformance/protocol.v1.json at commit c395ca4, the commit published as 0.4.2). Do not edit: replace with the protocol's own data when the pinned protocol changes.",
   "source": "super-protocol conformance/protocol.v1.json, plot_card",
   "plot_card": [
     {
@@ -202,7 +202,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "kind must be \"super.plot\"."
+        "error": "kind must be \"super.plot\".",
+        "issues": [
+          {
+            "path": "kind",
+            "code": "enum",
+            "message": "kind must be \"super.plot\"."
+          }
+        ]
       }
     },
     {
@@ -230,7 +237,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "kind must be \"super.plot\"."
+        "error": "kind must be \"super.plot\".",
+        "issues": [
+          {
+            "path": "kind",
+            "code": "enum",
+            "message": "kind must be \"super.plot\"."
+          }
+        ]
       }
     },
     {
@@ -257,7 +271,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "kind must be \"super.plot\"."
+        "error": "kind must be \"super.plot\".",
+        "issues": [
+          {
+            "path": "kind",
+            "code": "required",
+            "message": "kind must be \"super.plot\"."
+          }
+        ]
       }
     },
     {
@@ -285,7 +306,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "id must be a non-empty string."
+        "error": "id must be a non-empty string.",
+        "issues": [
+          {
+            "path": "id",
+            "code": "empty",
+            "message": "id must be a non-empty string."
+          }
+        ]
       }
     },
     {
@@ -313,7 +341,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "id must be a non-empty string."
+        "error": "id must be a non-empty string.",
+        "issues": [
+          {
+            "path": "id",
+            "code": "empty",
+            "message": "id must be a non-empty string."
+          }
+        ]
       }
     },
     {
@@ -368,7 +403,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "id must be a non-empty string."
+        "error": "id must be a non-empty string.",
+        "issues": [
+          {
+            "path": "id",
+            "code": "length",
+            "message": "id must be a non-empty string."
+          }
+        ]
       }
     },
     {
@@ -423,7 +465,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "id must be a non-empty string."
+        "error": "id must be a non-empty string.",
+        "issues": [
+          {
+            "path": "id",
+            "code": "length",
+            "message": "id must be a non-empty string."
+          }
+        ]
       }
     },
     {
@@ -451,7 +500,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "id must be a non-empty string."
+        "error": "id must be a non-empty string.",
+        "issues": [
+          {
+            "path": "id",
+            "code": "type",
+            "message": "id must be a non-empty string.",
+            "hint": "got number"
+          }
+        ]
       }
     },
     {
@@ -479,7 +536,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "id must be a non-empty string."
+        "error": "id must be a non-empty string.",
+        "issues": [
+          {
+            "path": "id",
+            "code": "type",
+            "message": "id must be a non-empty string.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
@@ -534,7 +599,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "title must be a string."
+        "error": "title must be a string.",
+        "issues": [
+          {
+            "path": "title",
+            "code": "type",
+            "message": "title must be a string.",
+            "hint": "got number"
+          }
+        ]
       }
     },
     {
@@ -562,7 +635,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "title must be a string."
+        "error": "title must be a string.",
+        "issues": [
+          {
+            "path": "title",
+            "code": "type",
+            "message": "title must be a string.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
@@ -590,7 +671,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "title must be a string."
+        "error": "title must be a string.",
+        "issues": [
+          {
+            "path": "title",
+            "code": "type",
+            "message": "title must be a string.",
+            "hint": "got array"
+          }
+        ]
       }
     },
     {
@@ -618,7 +707,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "height must be 160..1200 pixels."
+        "error": "height must be 160..1200 pixels.",
+        "issues": [
+          {
+            "path": "height",
+            "code": "range",
+            "message": "height must be 160..1200 pixels."
+          }
+        ]
       }
     },
     {
@@ -727,7 +823,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "height must be 160..1200 pixels."
+        "error": "height must be 160..1200 pixels.",
+        "issues": [
+          {
+            "path": "height",
+            "code": "range",
+            "message": "height must be 160..1200 pixels."
+          }
+        ]
       }
     },
     {
@@ -755,7 +858,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "height must be 160..1200 pixels."
+        "error": "height must be 160..1200 pixels.",
+        "issues": [
+          {
+            "path": "height",
+            "code": "type",
+            "message": "height must be 160..1200 pixels.",
+            "hint": "got string"
+          }
+        ]
       }
     },
     {
@@ -783,7 +894,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "height must be 160..1200 pixels."
+        "error": "height must be 160..1200 pixels.",
+        "issues": [
+          {
+            "path": "height",
+            "code": "type",
+            "message": "height must be 160..1200 pixels.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
@@ -838,7 +957,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "height must be 160..1200 pixels."
+        "error": "height must be 160..1200 pixels.",
+        "issues": [
+          {
+            "path": "height",
+            "code": "range",
+            "message": "height must be 160..1200 pixels."
+          }
+        ]
       }
     },
     {
@@ -866,7 +992,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "height must be 160..1200 pixels."
+        "error": "height must be 160..1200 pixels.",
+        "issues": [
+          {
+            "path": "height",
+            "code": "range",
+            "message": "height must be 160..1200 pixels."
+          }
+        ]
       }
     },
     {
@@ -880,7 +1013,15 @@
       "expect": {
         "ok": false,
         "error": "spec must be an object: the plot spec.",
-        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "required",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
       }
     },
     {
@@ -894,7 +1035,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
@@ -908,7 +1057,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got array"
+          }
+        ]
       }
     },
     {
@@ -925,7 +1082,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got array"
+          }
+        ]
       }
     },
     {
@@ -939,7 +1104,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got string"
+          }
+        ]
       }
     },
     {
@@ -953,7 +1126,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got number"
+          }
+        ]
       }
     },
     {
@@ -967,7 +1148,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got boolean"
+          }
+        ]
       }
     },
     {
@@ -995,7 +1184,15 @@
       "expect": {
         "ok": false,
         "error": "alt must be a non-empty string saying what the plot shows.",
-        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "required",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
       }
     },
     {
@@ -1023,7 +1220,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "type",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
@@ -1051,7 +1256,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "empty",
+            "message": "alt must be a non-empty string saying what the plot shows."
+          }
+        ]
       }
     },
     {
@@ -1079,7 +1291,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "empty",
+            "message": "alt must be a non-empty string saying what the plot shows."
+          }
+        ]
       }
     },
     {
@@ -1107,7 +1326,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "empty",
+            "message": "alt must be a non-empty string saying what the plot shows."
+          }
+        ]
       }
     },
     {
@@ -1135,7 +1361,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "type",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "got number"
+          }
+        ]
       }
     },
     {
@@ -1163,7 +1397,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "type",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "got array"
+          }
+        ]
       }
     },
     {
@@ -1191,7 +1433,15 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be a non-empty string saying what the plot shows."
+        "error": "alt must be a non-empty string saying what the plot shows.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "type",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "got object"
+          }
+        ]
       }
     },
     {
@@ -1273,7 +1523,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be at most 2048 characters."
+        "error": "alt must be at most 2048 characters.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "length",
+            "message": "alt must be at most 2048 characters."
+          }
+        ]
       }
     },
     {
@@ -1328,7 +1585,14 @@
       },
       "expect": {
         "ok": false,
-        "error": "alt must be at most 2048 characters."
+        "error": "alt must be at most 2048 characters.",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "length",
+            "message": "alt must be at most 2048 characters."
+          }
+        ]
       }
     },
     {
@@ -1368,7 +1632,21 @@
       "expect": {
         "ok": false,
         "error": "spec must be an object: the plot spec.",
-        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "required",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          },
+          {
+            "path": "alt",
+            "code": "required",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
       }
     },
     {
@@ -1382,49 +1660,122 @@
       },
       "expect": {
         "ok": false,
-        "error": "spec must be an object: the plot spec."
+        "error": "spec must be an object: the plot spec.",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got null"
+          },
+          {
+            "path": "alt",
+            "code": "type",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
       "value": null,
       "expect": {
         "ok": false,
-        "error": "Plot card spec must be an object."
+        "error": "Plot card spec must be an object.",
+        "issues": [
+          {
+            "path": "",
+            "code": "type",
+            "message": "Plot card spec must be an object.",
+            "hint": "got null"
+          }
+        ]
       }
     },
     {
       "value": [],
       "expect": {
         "ok": false,
-        "error": "Plot card spec must be an object."
+        "error": "Plot card spec must be an object.",
+        "issues": [
+          {
+            "path": "",
+            "code": "type",
+            "message": "Plot card spec must be an object.",
+            "hint": "got array"
+          }
+        ]
       }
     },
     {
       "value": "x",
       "expect": {
         "ok": false,
-        "error": "Plot card spec must be an object."
+        "error": "Plot card spec must be an object.",
+        "issues": [
+          {
+            "path": "",
+            "code": "type",
+            "message": "Plot card spec must be an object.",
+            "hint": "got string"
+          }
+        ]
       }
     },
     {
       "value": 3,
       "expect": {
         "ok": false,
-        "error": "Plot card spec must be an object."
+        "error": "Plot card spec must be an object.",
+        "issues": [
+          {
+            "path": "",
+            "code": "type",
+            "message": "Plot card spec must be an object.",
+            "hint": "got number"
+          }
+        ]
       }
     },
     {
       "value": true,
       "expect": {
         "ok": false,
-        "error": "Plot card spec must be an object."
+        "error": "Plot card spec must be an object.",
+        "issues": [
+          {
+            "path": "",
+            "code": "type",
+            "message": "Plot card spec must be an object.",
+            "hint": "got boolean"
+          }
+        ]
       }
     },
     {
       "value": {},
       "expect": {
         "ok": false,
-        "error": "kind must be \"super.plot\"."
+        "error": "kind must be \"super.plot\".",
+        "issues": [
+          {
+            "path": "kind",
+            "code": "required",
+            "message": "kind must be \"super.plot\"."
+          },
+          {
+            "path": "spec",
+            "code": "required",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          },
+          {
+            "path": "alt",
+            "code": "required",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
       }
     },
     {
@@ -1434,7 +1785,21 @@
       "expect": {
         "ok": false,
         "error": "spec must be an object: the plot spec.",
-        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "required",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          },
+          {
+            "path": "alt",
+            "code": "required",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
       }
     },
     {
@@ -1445,7 +1810,15 @@
       "expect": {
         "ok": false,
         "error": "alt must be a non-empty string saying what the plot shows.",
-        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)",
+        "issues": [
+          {
+            "path": "alt",
+            "code": "required",
+            "message": "alt must be a non-empty string saying what the plot shows.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
       }
     },
     {
@@ -1456,7 +1829,64 @@
       "expect": {
         "ok": false,
         "error": "spec must be an object: the plot spec.",
-        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+        "expected": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)",
+        "issues": [
+          {
+            "path": "spec",
+            "code": "required",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "spec: { type: \"bar\", data: [{ region: \"EU\", revenue: 12 }, { region: \"US\", revenue: 20 }], x: \"region\", y: \"revenue\" } (the plot itself, its data inside it), alt: \"one sentence saying what the plot shows\" (beside spec, not inside it)"
+          }
+        ]
+      }
+    },
+    {
+      "value": {
+        "kind": "super.plt",
+        "id": "",
+        "title": 1,
+        "height": 1,
+        "spec": 1,
+        "alt": ""
+      },
+      "expect": {
+        "ok": false,
+        "error": "kind must be \"super.plot\".",
+        "issues": [
+          {
+            "path": "kind",
+            "code": "enum",
+            "message": "kind must be \"super.plot\".",
+            "hint": "did you mean \"super.plot\"?"
+          },
+          {
+            "path": "id",
+            "code": "empty",
+            "message": "id must be a non-empty string."
+          },
+          {
+            "path": "title",
+            "code": "type",
+            "message": "title must be a string.",
+            "hint": "got number"
+          },
+          {
+            "path": "height",
+            "code": "range",
+            "message": "height must be 160..1200 pixels."
+          },
+          {
+            "path": "spec",
+            "code": "type",
+            "message": "spec must be an object: the plot spec.",
+            "hint": "got number"
+          },
+          {
+            "path": "alt",
+            "code": "empty",
+            "message": "alt must be a non-empty string saying what the plot shows."
+          }
+        ]
       }
     }
   ]

@@ -4,14 +4,20 @@
 
 export const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
-/** Number from a number or a plain numeric string; `null` for anything else (including empty). */
+/**
+ * The largest magnitude a chart reads. Past this, sums, spans and midpoints overflow to Infinity and the drawing
+ * turns to NaN, so such a cell counts as missing (and is reported as missing) like text or `NaN`.
+ */
+export const MAX_MAGNITUDE = 1e300
+
+/** Number from a number or a plain numeric string; `null` for anything else (including empty and beyond ±1e300). */
 export function toNumber(v: unknown): number | null {
-  if (typeof v === 'number') return Number.isFinite(v) ? v : null
+  if (typeof v === 'number') return Number.isFinite(v) && Math.abs(v) <= MAX_MAGNITUDE ? v : null
   if (typeof v === 'string') {
     const t = v.trim()
     if (t === '') return null
     const n = Number(t)
-    return Number.isFinite(n) ? n : null
+    return Number.isFinite(n) && Math.abs(n) <= MAX_MAGNITUDE ? n : null
   }
   return null
 }
@@ -27,14 +33,16 @@ export const pow10 = (k: number): number => Number(`1e${k}`)
 
 /** A "nice" step (1, 2 or 5 times a power of ten) giving about `count` intervals. */
 export function tickStep(start: number, stop: number, count: number): number {
-  const step0 = Math.abs(stop - start) / Math.max(1, count)
+  let step0 = Math.abs(stop - start) / Math.max(1, count)
+  // The span itself can overflow (-1e308 to 1e308): halve both ends first, which is exact.
+  if (step0 === Infinity && Number.isFinite(start) && Number.isFinite(stop)) step0 = Math.abs(stop / 2 - start / 2) / (Math.max(1, count) / 2)
   if (!(step0 > 0) || !Number.isFinite(step0)) return 1
   let step1 = pow10(Math.floor(Math.log10(step0)))
   const err = step0 / step1
   if (err >= E10) step1 *= 10
   else if (err >= E5) step1 *= 5
   else if (err >= E2) step1 *= 2
-  return step1
+  return Number.isFinite(step1) ? step1 : Number.MAX_VALUE
 }
 
 const decimalsOf = (step: number): number => Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
@@ -45,11 +53,14 @@ export function linearTicks(a: number, b: number, count: number): number[] {
   const lo = Math.min(a, b)
   const hi = Math.max(a, b)
   const step = tickStep(lo, hi, count)
-  const dec = decimalsOf(step)
+  // toFixed takes 0 to 100 digits; a span of 1e-320 would ask for 320.
+  const dec = Math.min(100, decimalsOf(step))
   const out: number[] = []
   const first = Math.ceil(lo / step - 1e-9)
   const last = Math.floor(hi / step + 1e-9)
-  for (let i = first; i <= last; i++) out.push(Number((i * step).toFixed(dec)))
+  // A span that is not finite, or a step that rounds to nothing, would loop for ever: give the two ends.
+  if (!(last - first <= 10000)) return [lo, hi]
+  for (let i = first; i <= last; i++) out.push(dec >= 100 ? i * step : Number((i * step).toFixed(dec)))
   return out
 }
 
@@ -58,7 +69,7 @@ export function niceDomain(a: number, b: number, count: number): [number, number
   if (a === b) {
     if (a === 0) return [0, 1]
     const pad = Math.abs(a) * 0.1
-    return [a - pad, b + pad]
+    return Number.isFinite(a - pad) && Number.isFinite(b + pad) ? [a - pad, b + pad] : [a, b]
   }
   let lo = Math.min(a, b)
   let hi = Math.max(a, b)
@@ -67,10 +78,12 @@ export function niceDomain(a: number, b: number, count: number): [number, number
     const nlo = Math.floor(lo / step + 1e-9) * step
     const nhi = Math.ceil(hi / step - 1e-9) * step
     if (nlo === lo && nhi === hi) break
+    // Rounding the top of 1.7e308 up to a multiple of the step overflows: keep the data's own end then.
+    if (!Number.isFinite(nlo) || !Number.isFinite(nhi)) break
     lo = nlo
     hi = nhi
   }
-  const dec = decimalsOf(tickStep(lo, hi, count)) + 1
+  const dec = Math.min(100, decimalsOf(tickStep(lo, hi, count)) + 1)
   return [Number(lo.toFixed(dec)), Number(hi.toFixed(dec))]
 }
 

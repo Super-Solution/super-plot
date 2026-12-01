@@ -9,6 +9,7 @@ import { distinct } from '../data.js'
 import { extent, quantile, r2, toNumber } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { formatter, lead, fmtList } from './shared.js'
+import { append } from '../util/list.js'
 
 interface P { row: Record<string, unknown>; i: number; x: number; g: string; s: string; size: number | null; name: string | null }
 
@@ -78,6 +79,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   const s = c.spec
   const pts = points(s)
   const keys = distinct(pts.map(p => p.s))
+  const keyAt = new Map(keys.map((k, i) => [k, i])) // not `keys.indexOf` per point: a series per row was quadratic
   const lanes = distinct(pts.map(p => p.g))
   const series = c.makeSeries(keys)
   let show = pts.filter(p => !c.hidden.has(p.s))
@@ -131,7 +133,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
         overflow++
         y = Math.sign(y) * Math.max(0, half - rs[k])
       }
-      const si = keys.indexOf(p.s)
+      const si = keyAt.get(p.s)!
       const color = series[si].color
       const title = clip(p.name ?? (keys.length > 1 ? series[si].label : lane), 60) || undefined
       const rows = [
@@ -152,7 +154,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
     })
   }
   if (overflow) c.warn('swarm_overflow', 'radius', `${overflow} dots did not fit their lane and overlap at its edge.`, 'Make the chart taller, set a smaller `radius`, filter the data, or use a histogram or violin plot.')
-  c.marks.push(...marks)
+  append(c.marks, marks)
   return { series }
 }
 

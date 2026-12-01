@@ -15,6 +15,8 @@ import type { Camera } from './geo/camera.js'
 import { CVD_MIN_DISTANCE, indistinctPairs, type Vision } from './util/cvd.js'
 import { resolveStrings, type UiStringKey } from './strings.js'
 import { renderTimeZone } from './util/time.js'
+import { safeLocale } from './util/format.js'
+import { append } from './util/list.js'
 
 /**
  * A plugin sees every compiled scene before it is drawn and may return a changed one (add a mark, move a
@@ -90,11 +92,12 @@ export function compilePlot(input: unknown, options: RenderOptions = {}): Compil
   const def = getChart(spec.type)!
   const fields = fieldsOf(def)
   const theme = resolveTheme(options.theme, options.prefersDark)
-  const locale = options.locale ?? 'en'
+  const locale = safeLocale(options.locale)
   // A bare chart (a sparkline) may be small: it has no labels to fit.
   const bare = spec.bare === true
-  const width = Math.round(clamp(options.width ?? 640, bare ? 24 : 120, 4000))
-  const height = Math.round(clamp(options.height ?? defaultHeight(spec.type, width, spec), bare ? 16 : 100, 4000))
+  // A size that is not a number (a width measured from a container with no size is NaN) means "not given", not a chart drawn at NaN.
+  const width = Math.round(clamp(typeof options.width === 'number' && !Number.isNaN(options.width) ? options.width : 640, bare ? 24 : 120, 4000))
+  const height = Math.round(clamp(typeof options.height === 'number' && !Number.isNaN(options.height) ? options.height : defaultHeight(spec.type, width, spec), bare ? 16 : 100, 4000))
   const issues = [...v.issues]
   const timeZone = renderTimeZone(options.timeZone, issues)
   const strings = resolveStrings(options.strings, issues)
@@ -352,7 +355,7 @@ function facet(def: ChartDef, spec: Record<string, any>, env: RenderEnv, width: 
     const x = o.x + P
     const y = o.y + P - head
     marks.push(top.text(x, y, fit(`${keys[i]}`, cw, size, env.measure, 600), { role: 'title', baseline: 'hanging', weight: 600, fill: top.c('text') }))
-    marks.push(...c.marks)
+    append(marks, c.marks)
     panels.push({ key: keys[i], plot: c.axes?.plot ?? { x, y: y + head, w: cw, h: ch - head } })
   })
   const muted = cssVar(theme, 'text-muted')

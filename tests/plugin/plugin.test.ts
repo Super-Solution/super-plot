@@ -62,7 +62,7 @@ describe('the plugin', () => {
   })
 
   it('validates cards exactly as the protocol does (its conformance cases)', () => {
-    expect(cases.plot_card).toHaveLength(64)
+    expect(cases.plot_card).toHaveLength(65)
     for (const c of cases.plot_card) expect(validatePlotCardSpec(c.value)).toEqual(c.expect)
     expect(PLOT_LIMITS).toEqual({ alt: 2048, idLength: 128, height: [160, 1200] })
   })

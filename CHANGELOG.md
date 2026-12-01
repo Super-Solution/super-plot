@@ -2,6 +2,49 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
+## 0.8.2
+
+Found by running axe-core over every chart type (light and dark, 360 and 900 px wide). It reported 208 violations; it now reports none.
+
+### Changed
+
+- `@supersolutions/super-plot-chat-plugin` depends on `@supersolutions/super-protocol` 0.4.2 (it was 0.4.1), the version Super Chat 0.5.1 uses, so a project with the plugin and Super Chat still installs one copy of the protocol. The vendored copy of the protocol's `plot_card` cases (`tests/plugin/plot-card.cases.json`) is replaced with the cases of the published 0.4.2: the same inputs, one case more (65), and every refusal now also carries `issues` with a stable `code`. The chat plugin bundles the protocol, which grew, so its size budget rises to 177.6 KB gzip (measured 177.4, was 176.8). No chart or rendering behaviour changes.
+
+
+### Fixed
+-- **The examples in `docs/SPEC.md` are whole JSON documents again** (`@supersolutions/super-plot-core`, the generated spec page). The generator cut every example after 40 lines, so 28 of the 32 chart examples ended in the middle of a data row and could not be parsed or copied. Each example is now complete (one data row per line, at most 40 rows, long inline map geometry on one line), and a test parses and validates each one.
+
+ **A long run of digits in a colour no longer takes time that grows with its square** (`@supersolutions/super-plot-core`). The number pattern in the colour reader (`rgb(0000…x, 0, 0)`) took seconds at 200,000 digits; it is one pass now and reads the same numbers.
+- **`renderSvg` and `renderToSvg` (super-plot)** keep the file well-formed XML. A control character, U+FFFE or U+FFFF in a title, label or data value used to make the whole SVG fail to parse; each now becomes U+FFFD. An `idPrefix` with a quote, space or bracket used to end the attribute it was written into; anything but letters, digits and `_ . : -` now becomes `_`.
+
+- **`sonify()` no longer throws on `maxNotes: 1` and no longer hands Web Audio a value it refuses** (`@supersolutions/super-plot-web`). `maxNotes: 1` (or `0`, a negative number or a fraction below 2) on a chart with several values threw `TypeError: Cannot read properties of undefined`: the even spacing divided by zero. It now plays the first value. `NaN` for `minFrequency`, `maxFrequency` or `volume`, or `Infinity` for the frequencies, made every note's pitch or the gain non-finite, which Web Audio rejects, so the call ended in a "Web Audio failed to start" warning; a `NaN` `maxNotes` removed the note limit. These now fall back to the defaults, and a frequency is held between 20 Hz and 20 kHz. Size budget: web full is 166.6 KB gzip, up from 166.5.
+
+- **A chart near the 50,000-row limit draws, and does not stall.** `bar`, `box` and `bullet` with a few tens of thousands of categories threw `RangeError: Maximum call stack size exceeded`: the marks were handed to `push(...marks)` as call arguments, and the engine's stack holds about 120,000 of them (150,000 bars from 50,000 rows and three series). Every mark push now goes through `append`. Separately, `scatter` (with `series`), `bump`, `treemap` (with `group`), the bubble, column and flow maps, `scatter3d` and `beeswarm` looked each series or group up with `indexOf` or `filter` once per point, so a series, group or x per row cost 44 s (bump), 28 s (scatter), 16 s (treemap), 10 s (bubble map) and 6 s (scatter3d) at 50,000 rows on the main thread; they now take about half a second to a second. Found by scaling every chart type's catalog example to 50,000 rows, with repeated, unique and extreme values.
+- **The example pages pass axe at phone and desktop width, light and dark** (examples only, no package change). The Maps page was 716 px wide on a 360 px phone (the import form's `<select>` could not shrink below its longest option), the examples index had no `<main>`, and the React page had no heading.
+- **Size budget.** The chat plugin's budget is 176.8 KB gzip, up from 176.6 (the `append` helper is a few dozen bytes per bundle). The web base (no chart) budget is 51.5 KB gzip, up from 51: the digit clamp and the own-entry lookups above add about 0.1 KB.
+- **A category called `constructor`, `__proto__` or `toString` no longer crashes the chart.** Colours, dashes, line widths, curves, splits and series labels are plain objects in the spec, and the renderers looked a series up in them with `o[key]`, so a data value such as `constructor` found `Object.prototype.constructor`, a function, where a colour string belonged. `beeswarm`, `waffle`, `sankey`, `chord`, `violin`, `box`, `bullet`, `gauge` and `line` (with `splits`, `widths` or `curves`) threw `out.replace is not a function` or `is not iterable` as soon as the spec had a `colors` object (even an empty one). The lookups now read only what the spec itself holds. Found by generating specs from `plot-spec-v1.schema.json`: 20,000 specs, 0 throws, 0 non-finite numbers after the fix.
+- **An axis over a very small span no longer throws.** Ticks over a range such as `1e-200 … 2e-200` need more decimals than `Intl.NumberFormat` accepts (0–20), so `renderToSvg`, `plot_render_svg` and the chart component threw a `RangeError` instead of drawing. The digit counts are now clamped to that range before formatting.
+- **A chart whose marks take keyboard focus is a labelled group, not an image.** The root `<svg>` was `role="img"` with focusable marks inside it, which screen readers cannot reach (axe `nested-interactive`). It is now `role="group"` with the same title and description; a chart with nothing focusable, and every static `renderToSvg` of a non-interactive scene, stays `role="img"`.
+- **The tooltip is a tooltip only while it shows.** The empty hidden `<div class="sp-tip" role="tooltip">` had no accessible name (axe `aria-tooltip-name`). `role="tooltip"` is set when it shows and removed when it hides.
+
+### Tests
+
+- `tests/web/tooltip.test.ts`: both cases above.
+
+
+Found by a QA pass that fed every chart type hostile inputs (about 8,000 random mutations of the example specs, odd sizes and locales, and 200 browser mount/resize/dispose cycles). Nothing here adds an option.
+
+### Fixed
+
+- **A width or height of `NaN` no longer hangs or draws NaN.** A size measured from a container with no size is `NaN`; `clamp(NaN)` stayed `NaN`, so the area, scatter, histogram and beeswarm charts never returned (a stuck tab) and the other charts drew paths made of `NaN`. A size that is not a number now means "not given": the default width and height are used.
+- **A locale `Intl` rejects no longer throws.** `renderToSvg(spec, { locale: '' })`, or any string `Intl` refuses, threw a `RangeError` from the number formatter in five chart types. The locale falls back to `en` once, where the options are read.
+- **Ticks and nice domains survive extreme spans.** An axis from -1e308 to 1e308 built an endless tick array (14 s, then `RangeError: Invalid array length`); a span of 1e-320 asked `toFixed` for more than 100 digits and threw; rounding the top of 1.7e308 up to a multiple of the step overflowed to `Infinity`. `linearTicks` and `niceDomain` halve before they subtract when the span overflows, cap the digits at 100, give the two ends when a step would loop for ever, and keep the data's own end when rounding would overflow. The Go and Python ports have the same guards.
+- **A number beyond ±1e300 counts as missing.** Sums, spans and midpoints of such values overflow to `Infinity`, and `scatter3d`, `surface` and `sankey` drew `NaN` and `Infinity`. `toNumber` (and its Go and Python twins) now returns `null` for them, so they are skipped and reported like text or `NaN`. The 3D box normalisation and the surface cell midpoint also halve before they subtract and add, so they cannot overflow below that limit (the results for ordinary values are bit-for-bit the same).
+
+### Tests
+
+- `tests/core/robustness.test.ts`: the cases above for every chart type. The Go and Python ports pass `npm run test:ports`.
+
 ## 0.8.1
 
 ### Changed

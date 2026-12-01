@@ -114,14 +114,19 @@ export function sonifyNotes(scene: Scene, options: SonifyOptions = {}): SonifyPl
   // Values when every point has one; otherwise height on screen (higher is more).
   const byValue = pts.length > 0 && pts.every(p => p.value !== null)
   const values = pts.map(p => (byValue ? p.value! : -p.y))
-  const max = Math.max(1, Math.min(1000, Math.floor(options.maxNotes ?? 120)))
+  // A count or frequency that is not a number (NaN) is left out; Infinity is the largest allowed.
+  const asked = typeof options.maxNotes === 'number' && !Number.isNaN(options.maxNotes) ? options.maxNotes : 120
+  const max = Math.max(1, Math.min(1000, Math.floor(asked)))
   let keep = pts.map((_, i) => i)
-  if (keep.length > max) keep = Array.from({ length: max }, (_, k) => Math.round((k * (pts.length - 1)) / (max - 1)))
+  // One note is the first value; the spacing below would divide by zero.
+  if (keep.length > max) keep = max === 1 ? [0] : Array.from({ length: max }, (_, k) => Math.round((k * (pts.length - 1)) / (max - 1)))
   const n = keep.length
   const total = options.duration !== undefined && options.duration > 0 ? Math.min(600, options.duration) : Math.min(10, Math.max(1.5, n * 0.18))
   const step = n ? total / n : 0
-  const lo = Math.max(20, options.minFrequency ?? 220)
-  const hi = Math.max(lo, options.maxFrequency ?? 880)
+  // Web Audio refuses a frequency that is not finite, and nothing above 20 kHz is heard.
+  const hertz = (v: number | undefined, fallback: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback)
+  const lo = Math.min(20000, Math.max(20, hertz(options.minFrequency, 220)))
+  const hi = Math.min(20000, Math.max(lo, hertz(options.maxFrequency, 880)))
   const picked = keep.map(i => values[i])
   const vMin = Math.min(...picked), vMax = Math.max(...picked)
   const notes: Note[] = keep.map((i, k) => {
@@ -158,7 +163,7 @@ export function playNotes(Ctor: AudioCtor, plan: SonifyPlan, volume: number, onE
   const ctx = new Ctor()
   void ctx.resume?.()?.catch?.(() => {})
   const master = ctx.createGain()
-  master.gain.value = Math.min(1, Math.max(0, volume))
+  master.gain.value = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0.25
   master.connect(ctx.destination)
   const t0 = ctx.currentTime + 0.05
   const oscs: OscillatorNode[] = []

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { SuperPlot, type SelectEvent, type TipContent } from '@supersolutions/super-plot-web'
-import { chartCatalog, type Issue } from '@supersolutions/super-plot-core'
+import { chartCatalog, renderToSvg, type Issue } from '@supersolutions/super-plot-core'
 import { loadCanvasChunk } from './stub2d'
 
 // The canvas renderer is loaded on demand: load it once, so canvas plots below draw at once.
@@ -26,6 +26,24 @@ afterEach(() => { document.body.innerHTML = '' })
 
 const over = (el: Element): void => { el.dispatchEvent(new MouseEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })) }
 const tip = (): HTMLElement => host.querySelector<HTMLElement>('.sp-tip')!
+
+describe('tooltip role', () => {
+  it('is a tooltip only while it shows: an empty one has no accessible name', () => {
+    new SuperPlot(host, bar, { width: 600, height: 400 })
+    expect(tip().hasAttribute('role')).toBe(false)
+    over(host.querySelector('.sp-data[data-s="Q1"]')!)
+    expect(tip().getAttribute('role')).toBe('tooltip')
+    expect(tip().textContent).not.toBe('')
+    host.querySelector('.sp-root')!.dispatchEvent(new MouseEvent('pointerleave'))
+    expect(tip().hasAttribute('role')).toBe(false)
+  })
+  it('the chart is a group when its marks take focus, an image when nothing does', () => {
+    new SuperPlot(host, bar, { width: 600, height: 400 })
+    expect(host.querySelector('svg')!.getAttribute('role')).toBe('group')
+    expect(host.querySelector('svg')!.getAttribute('aria-labelledby')).toMatch(/-t .*-d$/)
+    expect(renderToSvg(bar)).toContain('role="img"')
+  })
+})
 
 describe('tooltipFormat', () => {
   it('a string is shown as text: markup in it is never parsed', () => {

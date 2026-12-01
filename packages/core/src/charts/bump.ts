@@ -11,6 +11,7 @@ import { r2, toNumber } from '../util/num.js'
 import { toTime } from '../util/time.js'
 import { clip, fit } from '../util/text.js'
 import { fmtList, lead } from './shared.js'
+import { append } from '../util/list.js'
 
 export interface BumpModel {
   /** x keys in order (data order for categories, ascending for numbers and dates). */
@@ -79,8 +80,17 @@ export function bumpModel(spec: Record<string, any>): BumpModel {
       m.set(k, (m.get(k) ?? 0) + o.y)
     }
     const desc = spec.rankBy !== 'asc'
+    // Who is present at each x, in series order: one pass over the values, not a scan of every series per x.
+    const presentAt = new Map<string, { s: string; v: number; i: number }[]>()
+    all.forEach((s, i) => {
+      for (const [x, v] of values!.get(s) ?? []) {
+        let list = presentAt.get(x)
+        if (!list) presentAt.set(x, (list = []))
+        list.push({ s, v, i: list.length })
+      }
+    })
     for (const x of xs) {
-      const present = all.filter(s => values!.get(s)?.has(x)).map((s, i) => ({ s, v: values!.get(s)!.get(x)!, i }))
+      const present = presentAt.get(x) ?? []
       present.sort((a, b) => (desc ? b.v - a.v : a.v - b.v) || a.i - b.i)
       present.forEach((p, i) => {
         let m = ranks.get(p.s)
@@ -92,7 +102,8 @@ export function bumpModel(spec: Record<string, any>): BumpModel {
   all = all.filter(s => ranks.get(s)?.size)
   let keys = all
   if (all.length > LIMITS.maxSeries) {
-    const best = new Set([...all].sort((a, b) => meanRank(ranks.get(a)) - meanRank(ranks.get(b)) || all.indexOf(a) - all.indexOf(b)).slice(0, LIMITS.maxSeries))
+    const order = new Map(all.map((s, i) => [s, i]))
+    const best = new Set([...all].sort((a, b) => meanRank(ranks.get(a)) - meanRank(ranks.get(b)) || order.get(a)! - order.get(b)!).slice(0, LIMITS.maxSeries))
     keys = all.filter(s => best.has(s))
   }
   let maxRank = 1
@@ -183,7 +194,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
     flush()
     if (labels && last) texts.push(c.text(last.px + r + 6, last.py, fit(label, reserve - 8, c.size, c.env.measure), { role: 'label', series: k, baseline: 'middle', fill: c.c('text') }))
   }
-  c.marks.push(...lines, ...dots, ...texts)
+  append(c.marks, lines, dots, texts)
   return { series }
 }
 

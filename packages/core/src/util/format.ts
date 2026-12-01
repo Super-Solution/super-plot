@@ -39,8 +39,32 @@ function currencyOf(f: string): { code: string; compact: boolean; narrow: boolea
 
 export const isValueFormat = (v: unknown): v is ValueFormat => typeof v === 'string' && FORMAT_RE.test(v)
 
+/** A locale `Intl` accepts, else `en`: a host handing over `''`, `'not a locale'` or a number must not make a chart throw. */
+export function safeLocale(locale: unknown): string {
+  if (typeof locale !== 'string' || locale === '') return 'en'
+  try {
+    new Intl.NumberFormat(locale)
+    return locale
+  } catch {
+    return 'en'
+  }
+}
+
 const nfCache = new Map<string, Intl.NumberFormat>()
-function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+/** `Intl.NumberFormat` refuses digits that are not whole numbers from 0 to 20; a tick step computed from an extreme or empty domain can be NaN, negative or huge. */
+function safeDigits(opts: Intl.NumberFormatOptions): Intl.NumberFormatOptions {
+  const fix = (n: number | undefined): number | undefined => (n === undefined ? undefined : Number.isFinite(n) ? Math.min(20, Math.max(0, Math.floor(n))) : 0)
+  const min = fix(opts.minimumFractionDigits)
+  const max = fix(opts.maximumFractionDigits)
+  return {
+    ...opts,
+    ...(min !== undefined ? { minimumFractionDigits: max !== undefined ? Math.min(min, max) : min } : {}),
+    ...(max !== undefined ? { maximumFractionDigits: max } : {})
+  }
+}
+
+function nf(locale: string, requested: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const opts = safeDigits(requested)
   const key = locale + JSON.stringify(opts)
   let f = nfCache.get(key)
   if (!f) {

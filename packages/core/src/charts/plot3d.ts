@@ -46,7 +46,7 @@ interface Axis3 {
   tick: (v: number, count: number) => string
 }
 
-const toBox = (a: Axis3, v: number): number => (a.hi === a.lo ? 0 : -1 + (2 * (v - a.lo)) / (a.hi - a.lo))
+const toBox = (a: Axis3, v: number): number => (a.hi === a.lo ? 0 : -1 + (2 * (v / 2 - a.lo / 2)) / (a.hi / 2 - a.lo / 2))
 const f1 = (v: number): string => String(Math.round(v * 10) / 10)
 const pathOf = (pts: Projected3d[]): string => pts.map((p, i) => `${i ? 'L' : 'M'}${f1(p.x)} ${f1(p.y)}`).join('') + 'Z'
 type V3 = [number, number, number]
@@ -202,6 +202,7 @@ function scatter3dCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const s = c.spec
   const all = points3d(s)
   const keys = s.series ? distinct(all.map(p => p.s)) : []
+  const keyAt = new Map(keys.map((k, i) => [k, i]))
   const series = c.makeSeries(keys)
   const show = all.filter(p => !c.hidden.has(p.s))
   const frame = c.frame({ series, autoSide: 'top' })
@@ -220,7 +221,7 @@ function scatter3dCompile(c: ChartCtx): { series: SeriesInfo[] } {
   const sizes = extent(show.map(p => p.size).filter((v): v is number => v !== null))
   const exact = exactFormatter(c.locale)
   const zf = s.format ? c.format : exact
-  const color = (p: P3): string => (s.series ? series[keys.indexOf(p.s)].color : c.seriesColor(String(s.z), 0))
+  const color = (p: P3): string => (s.series ? series[keyAt.get(p.s)!].color : c.seriesColor(String(s.z), 0))
   const placed = show.map(p => ({ p, q: project3d(view, toBox(ax.x, p.x), toBox(ax.y, p.y), toBox(ax.z, p.z)) }))
   // Painter's order: far first; ties keep the data order, so the same spec always gives the same scene.
   placed.sort((a, b) => a.q.z - b.q.z || a.p.i - b.p.i)
@@ -382,7 +383,7 @@ function surfaceCompile(c: ChartCtx): { series: SeriesInfo[] } {
     const is = [Math.floor(a / 2), Math.ceil(a / 2)], js = [Math.floor(b / 2), Math.ceil(b / 2)]
     let sum = 0, n = 0
     for (const i of new Set(is)) for (const j of new Set(js)) { const z = zAt(i, j); if (z !== undefined) { sum += z; n++ } }
-    const x = (g.xs[is[0]] + g.xs[is[1]]) / 2, y = (g.ys[js[0]] + g.ys[js[1]]) / 2
+    const x = g.xs[is[0]] / 2 + g.xs[is[1]] / 2, y = g.ys[js[0]] / 2 + g.ys[js[1]] / 2
     return project3d(view, toBox(ax.x, x), toBox(ax.y, y), toBox(ax.z, sum / n))
   }
   const ring: [number, number][] = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]

@@ -9,6 +9,8 @@ import { niceDomain, r2, toNumber } from '../util/num.js'
 import { formatPercent } from '../util/format.js'
 import { clip, fit } from '../util/text.js'
 import { arc, fmtList, formatter, lead } from './shared.js'
+import { own } from '../util/own.js'
+import { append } from '../util/list.js'
 
 /** At most this many gauges in one chart (one per row); the rest are left out with a warning. */
 export const MAX_GAUGES = 6
@@ -113,7 +115,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
   const tKey = typeof s.target === 'string' ? s.target : undefined
   const colors = (s.colors ?? {}) as Record<string, string>
   const series: SeriesInfo[] = [{ key: vKey, label: clip(vKey, 60), color: c.seriesColor(vKey, 0), hidden: c.hidden.has(vKey) }]
-  if (tKey && tKey !== vKey) series.push({ key: tKey, label: clip(tKey, 60), color: colors[tKey] ?? c.c('text'), hidden: c.hidden.has(tKey) })
+  if (tKey && tKey !== vKey) series.push({ key: tKey, label: clip(tKey, 60), color: own(colors, tKey) ?? c.c('text'), hidden: c.hidden.has(tKey) })
   const vColor = series[0].color
   const tColor = series[1]?.color ?? c.c('text')
   const f = c.format
@@ -260,7 +262,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
     end(a0, sc.min, wide ? 'end' : 'middle')
     end(a1, sc.max, wide ? 'start' : 'middle')
   })
-  c.marks.push(...marks)
+  append(c.marks, marks)
   return { series }
 }
 

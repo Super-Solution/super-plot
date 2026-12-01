@@ -146,11 +146,14 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   }
 
   if (grouped) {
-    const gs = groups.filter(g => (focus ? g === focus.name : !c.hidden.has(g)) && live.some(t => t.group === g)).map(g => ({ g, value: live.filter(t => t.group === g).reduce((q, t) => q + t.value, 0) }))
+    // Tiles by group, once: a group per row (a unique id as `group`) made a scan of the tiles for every group.
+    const liveBy = new Map<string, Tile[]>()
+    for (const t of live) (liveBy.get(t.group) ?? liveBy.set(t.group, []).get(t.group)!).push(t)
+    const gs = groups.filter(g => (focus ? g === focus.name : !c.hidden.has(g)) && liveBy.has(g)).map(g => ({ g, value: liveBy.get(g)!.reduce((q, t) => q + t.value, 0) }))
     for (const { item, box } of squarify(gs, frame)) {
       const idx = groups.indexOf(item.g)
       const hex = c.seriesHex(item.g, idx)
-      const kids = live.filter(t => t.group === item.g).sort((a, b) => b.value - a.value)
+      const kids = [...(liveBy.get(item.g) ?? [])].sort((a, b) => b.value - a.value)
       squarify(kids, { x: box.x, y: box.y, w: box.w, h: box.h }).forEach(({ item: t, box: b }, rank, arr) => {
         // Biggest tile in a group is the full group colour; smaller ones fade toward the surface.
         const fill = mix(hex, bg, arr.length > 1 ? (rank / (arr.length - 1)) * 0.38 : 0)
@@ -208,7 +211,9 @@ export const treemap: ChartDef = {
     const sorted = [...ts].sort((a, b) => b.value - a.value)
     t += ` Largest: ${clip(sorted[0].label, 40)} (${formatPercent(sorted[0].value / total, env.locale)}).`
     if (groups.length) {
-      const gs = groups.map(g => ({ g, v: ts.filter(x => x.group === g).reduce((q, x) => q + x.value, 0) })).sort((a, b) => b.v - a.v)
+      const sums = new Map<string, number>()
+      for (const x of ts) sums.set(x.group, (sums.get(x.group) ?? 0) + x.value)
+      const gs = groups.map(g => ({ g, v: sums.get(g) ?? 0 })).sort((a, b) => b.v - a.v)
       t += ` Largest group: ${clip(gs[0].g, 40)} (${formatPercent(gs[0].v / total, env.locale)}).`
       const fn = focusNode(treeOf(ts, true), spec.focus)
       if (fn) {

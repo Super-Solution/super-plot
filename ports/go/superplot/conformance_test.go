@@ -117,7 +117,7 @@ type conformance struct {
 	} `json:"waffleCells"`
 	JitterUnit []struct {
 		In struct {
-			Index int    `json:"index"`
+			Index int64  `json:"index"`
 			Axis  string `json:"axis"`
 		} `json:"in"`
 		Out float64 `json:"out"`
@@ -715,10 +715,19 @@ func TestJitterUnit(t *testing.T) {
 	if len(c.JitterUnit) == 0 {
 		t.Fatal("no jitterUnit cases")
 	}
+	ran := 0
 	for i, k := range c.JitterUnit {
-		if got := JitterUnit(k.In.Index, k.In.Axis); math.Abs(got-k.Out) > 1e-9 {
+		// A row index beyond this platform's int (a 32-bit build) cannot be passed to JitterUnit at all.
+		if int64(int(k.In.Index)) != k.In.Index {
+			continue
+		}
+		ran++
+		if got := JitterUnit(int(k.In.Index), k.In.Axis); math.Abs(got-k.Out) > 1e-9 {
 			t.Fatalf("jitterUnit[%d] (%d, %s): got %v want %v", i, k.In.Index, k.In.Axis, got, k.Out)
 		}
+	}
+	if ran == 0 {
+		t.Fatal("no jitterUnit case ran")
 	}
 }
 

@@ -10,6 +10,8 @@ import { quantile, r2 } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { boxStats, checkPoints, groups, pointMarks, pointsMode } from './box.js'
 import { formatter, lead, fmtList } from './shared.js'
+import { own } from '../util/own.js'
+import { append } from '../util/list.js'
 
 /**
  * How many points a density is evaluated at, evenly spaced from the smallest to the largest value, both ends
@@ -154,7 +156,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   for (const k of keys) {
     const st = stats.get(k)!
     const d = dens.get(k)!
-    const col = (s.colors?.[k] as string | undefined) ?? c.seriesColor(String(s.y), 0)
+    const col = own(s.colors as Record<string, string> | undefined, k) ?? c.seriesColor(String(s.y), 0)
     const mid = cats.at(k)
     const top = peak(d)
     const w = (v: number): number => (top > 0 ? (half * densityAt(d, v)) / top : 0)
@@ -187,9 +189,9 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
     } else if (s.inner === 'quartiles' && d.grid.length > 1) {
       out.push(across(st.q1, w(st.q1), 1, '3 3'), across(st.median, w(st.median), 2), across(st.q3, w(st.q3), 1, '3 3'))
     }
-    if (mode !== 'none') out.push(...pointMarks(c, { key: k, values: g.get(k)!, outliers: mode === 'all' ? null : st.outliers, mid, at: P, horizontal, color: col, spread: v => w(v) * 0.8, column: String(s.y), rows: src.get(k) }))
+    if (mode !== 'none') append(out, pointMarks(c, { key: k, values: g.get(k)!, outliers: mode === 'all' ? null : st.outliers, mid, at: P, horizontal, color: col, spread: v => w(v) * 0.8, column: String(s.y), rows: src.get(k) }))
   }
-  c.marks.push(...out)
+  append(c.marks, out)
   return { series: [] }
 }
 
