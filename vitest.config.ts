@@ -1,6 +1,11 @@
 import { defineConfig } from 'vitest/config'
 import { fileURLToPath } from 'node:url'
 
+// Some tests read formatted text ("1,234.5", "Jan 10, 2026"). The library formats in the host's locale on purpose, so the
+// test processes start in a fixed one; a developer whose machine is set to Turkish or Arabic would otherwise see failures.
+process.env.LC_ALL = 'en_US.UTF-8'
+process.env.LANG = 'en_US.UTF-8'
+
 const p = (s: string): string => fileURLToPath(new URL(s, import.meta.url))
 
 export default defineConfig({
