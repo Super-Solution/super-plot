@@ -45,18 +45,18 @@ measured on the built packages, as an app imports them). `npm run gate` fails wh
 
 | Import | What is in it | KB gzip |
 |---|---|---|
-| core `/base`, `renderToSvg`, no chart | validation, layout, SVG, themes, the transform loop; no chart, no step | 24.6 |
-| core `/base` + `bar`, `validatePlot` | | 28.6 |
-| core `/base` + `bar`, `renderToSvg` | | 40.4 |
-| core `/base` + `bar`, `resolveRef` | validation and the reference resolver, no drawing | 32.0 |
-| core `/base` + `/charts/basic` | the nine everyday charts | 63.5 |
-| core `/base` + `/charts/basic` + `/transforms` | every transform step (5.3 KB more) | 68.8 |
-| core `.` (everything) | every chart and step, `/canvas`, `/view` | 137.2 |
-| web `/base`, no chart | `SuperPlot` (SVG path, hover, keyboard, zoom, brush, sync, sound, references, styles) | 50.8 |
-| web `/base` + bar + line | | 76.4 |
-| web `/base` + `/charts/basic` | | 90.9 |
-| web `.` (everything) | | 165.9 |
-| chat plugin `.` | web `.`, the `super.plot` card and the agent tools (including the `plot_suggest` rules) | 176.1 |
+| core `/base`, `renderToSvg`, no chart | validation, layout, SVG, themes, the transform loop; no chart, no step | 24.9 |
+| core `/base` + `bar`, `validatePlot` | | 28.8 |
+| core `/base` + `bar`, `renderToSvg` | | 40.8 |
+| core `/base` + `bar`, `resolveRef` | validation and the reference resolver, no drawing | 32.2 |
+| core `/base` + `/charts/basic` | the nine everyday charts | 63.9 |
+| core `/base` + `/charts/basic` + `/transforms` | every transform step (5.3 KB more) | 69.2 |
+| core `.` (everything) | every chart and step, `/canvas`, `/view` | 137.8 |
+| web `/base`, no chart | `SuperPlot` (SVG path, hover, keyboard, zoom, brush, sync, sound, references, styles) | 51.2 |
+| web `/base` + bar + line | | 76.9 |
+| web `/base` + `/charts/basic` | | 91.4 |
+| web `.` (everything) | | 166.6 |
+| chat plugin `.` | web `.`, the `super.plot` card and the agent tools (including the `plot_suggest` rules) | 176.8 |
 
 Core entry points that are not chart groups: `/charts` (every chart), `/transforms` (the steps, `TRANSFORM_DOCS`,
 `filterRow`, `bucket`), `/canvas` (`drawScene`, `drawHover`, `buildHitIndex`, `resolveColor`, `drawPatternTile`: draw
