@@ -10,6 +10,7 @@ import { tokenValue } from '../theme.js'
 import { toNumber } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { fmtList, formatter, lead } from './shared.js'
+import { append } from '../util/list.js'
 
 /** Limits of a word cloud: words drawn at most, the font size floor and ceiling (px). */
 export const CLOUD_LIMITS = { maxWords: 150, minFont: 10, maxFont: 64 } as const
@@ -212,7 +213,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
     hits.push({ type: 'rect', role: 'hit', x: area.x + b.x, y: area.y + b.y, w: b.w, h: b.h, fill: 'transparent', series: key, tip, aria, datum, rows: own })
   })
   // Words in value order (the keyboard's order on SVG), then their hover boxes on top.
-  c.marks.push(...texts, ...hits)
+  append(c.marks, texts, hits)
   return { series }
 }
 

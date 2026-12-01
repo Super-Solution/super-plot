@@ -16,6 +16,7 @@ import { CVD_MIN_DISTANCE, indistinctPairs, type Vision } from './util/cvd.js'
 import { resolveStrings, type UiStringKey } from './strings.js'
 import { renderTimeZone } from './util/time.js'
 import { safeLocale } from './util/format.js'
+import { append } from './util/list.js'
 
 /**
  * A plugin sees every compiled scene before it is drawn and may return a changed one (add a mark, move a
@@ -354,7 +355,7 @@ function facet(def: ChartDef, spec: Record<string, any>, env: RenderEnv, width: 
     const x = o.x + P
     const y = o.y + P - head
     marks.push(top.text(x, y, fit(`${keys[i]}`, cw, size, env.measure, 600), { role: 'title', baseline: 'hanging', weight: 600, fill: top.c('text') }))
-    marks.push(...c.marks)
+    append(marks, c.marks)
     panels.push({ key: keys[i], plot: c.axes?.plot ?? { x, y: y + head, w: cw, h: ch - head } })
   })
   const muted = cssVar(theme, 'text-muted')

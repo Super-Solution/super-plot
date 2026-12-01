@@ -132,3 +132,28 @@ describe('hostile inputs from a host or from data', () => {
     }
   })
 })
+
+describe('a chart at the row limit draws instead of overflowing the stack or stalling', () => {
+  const ROWS = 50_000
+  const rows = (make: (i: number) => Record<string, unknown>): Record<string, unknown>[] => Array.from({ length: ROWS }, (_, i) => make(i))
+  const draws = (spec: unknown): Scene => {
+    const r = compilePlot(spec, { width: 640, height: 400 })
+    if (!r.ok) throw new Error(JSON.stringify(r.issues))
+    return r.scene
+  }
+  it('pushes marks without spreading them as call arguments (150,000 bars used to throw RangeError)', () => {
+    const data = rows(i => ({ k: `c${i}`, a: i % 97, b: i % 89, c: i % 83 }))
+    for (const type of ['bar', 'box', 'bullet']) {
+      const spec = type === 'bar' ? { type, x: 'k', y: ['a', 'b', 'c'], data } : type === 'box' ? { type, x: 'k', y: 'a', data } : { type, x: 'k', value: 'a', target: 'b', data }
+      expect(draws(spec).marks.length, type).toBeGreaterThan(0)
+    }
+  })
+  it('keeps a series, group or x per row linear (these took 17 to 44 s at 50,000 rows)', () => {
+    const t0 = performance.now()
+    draws({ type: 'scatter', x: 'x', y: 'y', series: 'id', trend: 'linear', data: rows(i => ({ x: i % 101, y: i % 53, id: `s${i}` })) })
+    draws({ type: 'bump', x: 'x', y: 'y', series: 'id', data: rows(i => ({ x: `x${i}`, y: i % 53, id: `s${i}` })) })
+    draws({ type: 'treemap', label: 'l', value: 'v', group: 'g', data: rows(i => ({ l: `l${i}`, v: 1 + (i % 7), g: `g${i}` })) })
+    // Quadratic code took half a minute here; linear code takes about a second. The bound is loose for a slow runner.
+    expect(performance.now() - t0).toBeLessThan(15_000)
+  })
+})

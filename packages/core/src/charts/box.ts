@@ -11,6 +11,7 @@ import { mean, quantile, toNumber } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { formatter, lead, fmtList } from './shared.js'
 import { own } from '../util/own.js'
+import { append } from '../util/list.js'
 
 export interface BoxStats { n: number; min: number; q1: number; median: number; q3: number; max: number; mean: number; lowWhisker: number; highWhisker: number; outliers: number[] }
 
@@ -141,9 +142,9 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
     out.push(seg(st.lowWhisker, st.lowWhisker, boxW * 0.25), seg(st.highWhisker, st.highWhisker, boxW * 0.25))
     out.push(rect(st.q1, st.q3, { fill: col, opacity: 0.22, stroke: col, strokeWidth: 1.5, r: 3, tip, aria: c.t('boxAria', { name: k, median: fmt(st.median), q1: fmt(st.q1), q3: fmt(st.q3) }), anim: horizontal ? 'x' : 'y', datum: { group: k, ...st } }))
     out.push(seg(st.median, st.median, boxW / 2, c.theme.lineWidth + 0.5))
-    if (showOut) out.push(...pointMarks(c, { key: k, values: g.get(k)!, outliers: mode === 'all' ? null : st.outliers, mid, at: P, horizontal, color: col, spread: () => boxW * 0.4, column: String(s.y), rows: src.get(k) }))
+    if (showOut) append(out, pointMarks(c, { key: k, values: g.get(k)!, outliers: mode === 'all' ? null : st.outliers, mid, at: P, horizontal, color: col, spread: () => boxW * 0.4, column: String(s.y), rows: src.get(k) }))
   }
-  c.marks.push(...out, ...hits)
+  append(c.marks, out, hits)
   return { series: [] }
 }
 

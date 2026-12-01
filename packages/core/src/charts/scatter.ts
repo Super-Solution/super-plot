@@ -15,6 +15,7 @@ import { JITTER_MAX, jitterUnit } from '../util/jitter.js'
 import { formatter, lead } from './shared.js'
 import { loess } from '../util/loess.js'
 import { intervalCheck, intervalFields, intervalText, logDomain, logNonPositive, refuseLog, scaleField } from './extras.js'
+import { append } from '../util/list.js'
 
 interface P { row: Record<string, unknown>; /** Position of the row in the data (before anything is hidden): what jitter is keyed on. */ i: number; x: number; y: number; s: string; size: number | null; name: string | null; ord?: number; ylo?: number; yhi?: number; xlo?: number; xhi?: number }
 
@@ -128,6 +129,10 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   const { pts, kind } = points(s)
   const keys = distinct(pts.map(p => p.s))
   const series = c.makeSeries(keys)
+  // Looked up per point and per series below: `keys.indexOf` / `pts.filter` per series made a chart with one series per row quadratic.
+  const keyIndex = new Map(keys.map((k, i) => [k, i]))
+  const ptsBy = new Map<string, P[]>()
+  for (const p of pts) (ptsBy.get(p.s) ?? ptsBy.set(p.s, []).get(p.s)!).push(p)
   const show = pts.filter(p => !c.hidden.has(p.s))
   const logX = s.xScale === 'log' && kind === 'linear'
   const logY = s.yScale === 'log'
@@ -187,7 +192,7 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   const yPx = (v: number): number => (logY && !(v > 0) ? plot.y + plot.h : clampY(yScale.at(v)))
   const xPx = (v: number): number => (logX && !(v > 0) ? plot.x : clampX(xScale.at(v)))
   for (const p of show) {
-    const si = keys.indexOf(p.s)
+    const si = keyIndex.get(p.s)!
     const color = series[si].color
     const tx0 = xScale.at(p.x)
     const ty0 = yScale.at(p.y)
@@ -228,8 +233,8 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   if (s.trend === 'linear' || s.trend === 'loess') {
     for (const k of keys) {
       if (c.hidden.has(k)) continue
-      const own = pts.filter(p => p.s === k)
-      const color = series[keys.indexOf(k)].color
+      const own = ptsBy.get(k) ?? []
+      const color = series[keyIndex.get(k)!].color
       if (s.trend === 'loess') {
         const curve = loess(own.map(p => tx(p.x)), own.map(p => ty(p.y)), (s.trendBandwidth as number | undefined) ?? 0.3)
         if (curve.length < 2) continue
@@ -250,13 +255,13 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
   if (s.order) {
     for (const k of keys) {
       if (c.hidden.has(k)) continue
-      const own = show.filter(p => p.s === k && p.ord !== undefined).map((p, i) => ({ p, i })).sort((a, b) => a.p.ord! - b.p.ord! || a.i - b.i).map(e => e.p)
+      const own = (ptsBy.get(k) ?? []).filter(p => !c.hidden.has(p.s) && p.ord !== undefined).map((p, i) => ({ p, i })).sort((a, b) => a.p.ord! - b.p.ord! || a.i - b.i).map(e => e.p)
       if (own.length < 2) continue
       const d = own.map((p, i) => `${i ? 'L' : 'M'}${Math.round(xScale.at(p.x) * 100) / 100} ${Math.round(yScale.at(p.y) * 100) / 100}`).join('')
-      paths.push({ type: 'path', role: 'data', series: k, d, stroke: series[keys.indexOf(k)].color, strokeWidth: c.theme.lineWidth, opacity: 0.7, anim: 'draw', rows: c.rowsOf(own.map(p => p.row)), ...(clipTrend ? { clip: 'plot' } : {}) })
+      paths.push({ type: 'path', role: 'data', series: k, d, stroke: series[keyIndex.get(k)!].color, strokeWidth: c.theme.lineWidth, opacity: 0.7, anim: 'draw', rows: c.rowsOf(own.map(p => p.row)), ...(clipTrend ? { clip: 'plot' } : {}) })
     }
   }
-  c.marks.push(...trend, ...paths, ...bars, ...dots, ...hits)
+  append(c.marks, trend, paths, bars, dots, hits)
   if (pts.length > 5000) c.warn('many_marks', 'data', `${pts.length} points are fine in the browser (the web binding switches to canvas) but make a heavy SVG file.`, 'Set `density: "auto"` to draw hexagons by count past 10,000 points, or aggregate with `transform`.')
   return { series }
 }

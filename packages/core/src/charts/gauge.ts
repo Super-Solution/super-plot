@@ -10,6 +10,7 @@ import { formatPercent } from '../util/format.js'
 import { clip, fit } from '../util/text.js'
 import { arc, fmtList, formatter, lead } from './shared.js'
 import { own } from '../util/own.js'
+import { append } from '../util/list.js'
 
 /** At most this many gauges in one chart (one per row); the rest are left out with a warning. */
 export const MAX_GAUGES = 6
@@ -261,7 +262,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
     end(a0, sc.min, wide ? 'end' : 'middle')
     end(a1, sc.max, wide ? 'start' : 'middle')
   })
-  c.marks.push(...marks)
+  append(c.marks, marks)
   return { series }
 }
 

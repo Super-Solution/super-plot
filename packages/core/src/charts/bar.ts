@@ -15,6 +15,7 @@ import { intervalCheck, intervalFields, intervalText, refuseLog, zeroBaselineSca
 import { alignZero, axisInk, breakCheck, breakField, breakNote, brokenScale, drawBreak, dualCheck, dualFields, dualNote, rightCols } from './valueaxes.js'
 import { valueFormatter } from '../util/format.js'
 import type { LinearScale } from '../scale.js'
+import { append } from '../util/list.js'
 
 const MAX_BAR = 48
 
@@ -368,8 +369,8 @@ function compile(c: ChartCtx): { series: ReturnType<ChartCtx['makeSeries']> } {
       ;(hid ? cut : overlay).push({ type: 'circle', role: 'data', series: k, rows: c.rowsBy([s.x], [p.cat]), cx: p.x, cy: p.y, r: 4, fill: hid ? c.c('background') : color, stroke: hid ? color : c.c('background'), strokeWidth: 2, anim: 'fade', tip: { title: clip(p.cat, 60), rows: [{ label: series[si].label, value, color }] }, aria: `${p.cat}, ${series[si].label}: ${value}`, datum: { x: p.cat, series: k, value: p.v } })
     }
   })
-  if (broken) c.marks.push(...bars, ...whiskers, ...overlay, ...drawBreak(c, plot, valueScale, !horizontal), ...cut, ...labels)
-  else c.marks.push(...bars, ...whiskers, ...labels, ...overlay)
+  if (broken) append(c.marks, bars, whiskers, overlay, drawBreak(c, plot, valueScale, !horizontal), cut, labels)
+  else append(c.marks, bars, whiskers, labels, overlay)
   void (plot satisfies Rect)
   return { series }
 }

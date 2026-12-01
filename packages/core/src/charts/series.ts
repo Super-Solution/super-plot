@@ -17,6 +17,7 @@ import { intervalCheck, intervalFields, intervalText, logDomain, logNonPositive,
 import { axisInk, breakCheck, breakField, breakNote, brokenScale, drawBreak, dualCheck, dualFields, dualNote, rightCols } from './valueaxes.js'
 import { valueFormatter } from '../util/format.js'
 import { own } from '../util/own.js'
+import { append } from '../util/list.js'
 
 interface Pnt { xv: number | string; px: number; y: number | null; y0?: number; y1?: number }
 
@@ -392,7 +393,7 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
     })
     hits.push({ type: 'rect', role: 'hit', x: left, y: plot.y, w: Math.max(1, right - left), h: plot.h, fill: 'transparent', tip: { title: xTitle(x), rows }, guide: { x1: cx[i], y1: plot.y, x2: cx[i], y2: plot.y + plot.h }, focus, aria: `${xTitle(x)}: ${rows.map(r => `${r.label} ${r.value}`).join(', ')}`, datum: { x }, rows: c.rowsOf(visible.flatMap(k => rowsAt.get(k)?.get(x) ?? [])) })
   })
-  c.marks.push(...bands, ...marks, ...(broken ? drawBreak(c, plot, yScale, true) : []), ...cut, ...hits)
+  append(c.marks, bands, marks, broken ? drawBreak(c, plot, yScale, true) : [], cut, hits)
   return { series }
 }
 

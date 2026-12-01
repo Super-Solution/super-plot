@@ -11,6 +11,7 @@ import { formatPercent } from '../util/format.js'
 import { inkOn } from '../util/color.js'
 import { clip, fit } from '../util/text.js'
 import { fmtList, formatter, lead } from './shared.js'
+import { append } from '../util/list.js'
 
 /** More stages than this is a list, not a funnel. */
 export const MAX_STAGES = 40
@@ -117,7 +118,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
       }
     }
   })
-  c.marks.push(...links, ...marks, ...labels)
+  append(c.marks, links, marks, labels)
   return { series }
 }
 

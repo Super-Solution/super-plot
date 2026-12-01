@@ -15,6 +15,7 @@ import { inkOn } from '../util/color.js'
 import { valueFormatter } from '../util/format.js'
 import { DEFAULT_STRINGS } from '../strings.js'
 import { fmtList, lead } from './shared.js'
+import { append } from '../util/list.js'
 
 const DAY = 864e5
 
@@ -169,7 +170,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
       else if (h >= size - 2 && x + w + 4 + Math.min(tw, 120) <= plot.x + plot.w && x + w >= plot.x) labels.push(c.text(x + w + 4, y + h / 2, fit(text, plot.x + plot.w - x - w - 6, size, c.env.measure), { role: 'label', baseline: 'middle', size, fill: c.c('text') }))
     }
   }
-  c.marks.push(...bars, ...labels)
+  append(c.marks, bars, labels)
   return { series }
 }
 

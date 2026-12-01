@@ -10,6 +10,7 @@ import { xKey } from '../data.js'
 import { closest, toNumber } from '../util/num.js'
 import { clip } from '../util/text.js'
 import { formatter, lead } from './shared.js'
+import { append } from '../util/list.js'
 
 const MAX_BAR = 56
 
@@ -178,7 +179,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
       }
     }
   })
-  c.marks.push(...links, ...bars, ...labels)
+  append(c.marks, links, bars, labels)
   return { series }
 }
 

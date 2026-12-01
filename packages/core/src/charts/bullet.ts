@@ -12,6 +12,7 @@ import { formatPercent, tickFormatter } from '../util/format.js'
 import { clip, fit } from '../util/text.js'
 import { fmtList, formatter, lead } from './shared.js'
 import { own } from '../util/own.js'
+import { append } from '../util/list.js'
 
 export interface BulletRow {
   key: string
@@ -187,7 +188,7 @@ function compile(c: ChartCtx): { series: SeriesInfo[] } {
     })
   }
   // Ranges first, then values and targets, then the row-wide hover areas on top.
-  c.marks.push(...marks.filter(m => m.role !== 'hit'), ...marks.filter(m => m.role === 'hit'))
+  append(c.marks, marks.filter(m => m.role !== 'hit'), marks.filter(m => m.role === 'hit'))
   return { series }
 }
 
