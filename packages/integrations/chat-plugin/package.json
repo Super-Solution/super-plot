@@ -17,7 +17,7 @@
   "dependencies": {
     "@supersolutions/super-plot-core": "0.8.2",
     "@supersolutions/super-plot-web": "0.8.2",
-    "@supersolutions/super-protocol": "0.4.1"
+    "@supersolutions/super-protocol": "0.4.2"
   },
   "exports": {
     ".": {

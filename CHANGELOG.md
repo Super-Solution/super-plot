@@ -2,9 +2,14 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
-## Unreleased
+## 0.8.2
 
 Found by running axe-core over every chart type (light and dark, 360 and 900 px wide). It reported 208 violations; it now reports none.
+
+### Changed
+
+- `@supersolutions/super-plot-chat-plugin` depends on `@supersolutions/super-protocol` 0.4.2 (it was 0.4.1), the version Super Chat 0.5.1 uses, so a project with the plugin and Super Chat still installs one copy of the protocol. The vendored copy of the protocol's `plot_card` cases (`tests/plugin/plot-card.cases.json`) is replaced with the cases of the published 0.4.2: the same inputs, one case more (65), and every refusal now also carries `issues` with a stable `code`. No chart or rendering behaviour changes.
+
 
 ### Fixed
 -- **The examples in `docs/SPEC.md` are whole JSON documents again** (`@supersolutions/super-plot-core`, the generated spec page). The generator cut every example after 40 lines, so 28 of the 32 chart examples ended in the middle of a data row and could not be parsed or copied. Each example is now complete (one data row per line, at most 40 rows, long inline map geometry on one line), and a test parses and validates each one.
@@ -26,7 +31,6 @@ Found by running axe-core over every chart type (light and dark, 360 and 900 px 
 
 - `tests/web/tooltip.test.ts`: both cases above.
 
-## 0.8.2
 
 Found by a QA pass that fed every chart type hostile inputs (about 8,000 random mutations of the example specs, odd sizes and locales, and 200 browser mount/resize/dispose cycles). Nothing here adds an option.
 
