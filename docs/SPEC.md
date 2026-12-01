@@ -93,30 +93,10 @@ Compares a number across categories with one bar per category (grouped, stacked 
   ],
   "yLabel": "Revenue (USD m)",
   "data": [
-    {
-      "region": "APAC",
-      "Q1": 120,
-      "Q2": 138,
-      "Q3": 151
-    },
-    {
-      "region": "EMEA",
-      "Q1": 98,
-      "Q2": 104,
-      "Q3": 99
-    },
-    {
-      "region": "Americas",
-      "Q1": 142,
-      "Q2": 150,
-      "Q3": 171
-    },
-    {
-      "region": "LATAM",
-      "Q1": 41,
-      "Q2": 52,
-      "Q3": 58
-    }
+    {"region":"APAC","Q1":120,"Q2":138,"Q3":151},
+    {"region":"EMEA","Q1":98,"Q2":104,"Q3":99},
+    {"region":"Americas","Q1":142,"Q2":150,"Q3":171},
+    {"region":"LATAM","Q1":41,"Q2":52,"Q3":58}
   ]
 }
 ```
@@ -197,27 +177,20 @@ Shows how one or more numbers change along an ordered x axis, usually time.
     }
   ],
   "data": [
-    {
-      "week": "2026-08-31",
-      "Web": 92,
-      "Mobile": 61
-    },
-    {
-      "week": "2026-09-07",
-      "Web": 95,
-      "Mobile": 68
-    },
-    {
-      "week": "2026-09-14",
-      "Web": 99,
-      "Mobile": 74
-    },
-    {
-      "week": "2026-09-21",
-      "Web": 97,
-      "Mobile": 83
-    },
-    {
+    {"week":"2026-08-31","Web":92,"Mobile":61},
+    {"week":"2026-09-07","Web":95,"Mobile":68},
+    {"week":"2026-09-14","Web":99,"Mobile":74},
+    {"week":"2026-09-21","Web":97,"Mobile":83},
+    {"week":"2026-09-28","Web":104,"Mobile":90},
+    {"week":"2026-10-05","Web":110,"Mobile":97},
+    {"week":"2026-10-12","Web":108,"Mobile":109},
+    {"week":"2026-10-19","Web":116,"Mobile":118},
+    {"week":"2026-10-26","Web":121,"Mobile":127},
+    {"week":"2026-11-02","Web":119,"Mobile":139},
+    {"week":"2026-11-09","Web":127,"Mobile":148},
+    {"week":"2026-11-16","Web":131,"Mobile":158}
+  ]
+}
 ```
 
 ## `area` — Area chart
@@ -286,30 +259,16 @@ A line chart with the area under it filled; stacked areas show how parts add up 
   "xType": "linear",
   "yLabel": "Generation (TWh)",
   "data": [
-    {
-      "year": 2018,
-      "Solar": 12,
-      "Wind": 30,
-      "Hydro": 40,
-      "Gas": 60
-    },
-    {
-      "year": 2019,
-      "Solar": 16,
-      "Wind": 36,
-      "Hydro": 41,
-      "Gas": 57
-    },
-    {
-      "year": 2020,
-      "Solar": 24,
-      "Wind": 41,
-      "Hydro": 39,
-      "Gas": 52
-    },
-    {
-      "year": 2021,
-      "Solar": 33,
+    {"year":2018,"Solar":12,"Wind":30,"Hydro":40,"Gas":60},
+    {"year":2019,"Solar":16,"Wind":36,"Hydro":41,"Gas":57},
+    {"year":2020,"Solar":24,"Wind":41,"Hydro":39,"Gas":52},
+    {"year":2021,"Solar":33,"Wind":47,"Hydro":42,"Gas":49},
+    {"year":2022,"Solar":47,"Wind":52,"Hydro":38,"Gas":46},
+    {"year":2023,"Solar":63,"Wind":60,"Hydro":40,"Gas":41},
+    {"year":2024,"Solar":82,"Wind":68,"Hydro":43,"Gas":36},
+    {"year":2025,"Solar":104,"Wind":75,"Hydro":41,"Gas":31}
+  ]
+}
 ```
 
 ## `scatter` — Scatter plot
@@ -376,33 +335,20 @@ Plots each row as a point by two numbers to show relationships, clusters and out
   "xLabel": "Spend (USD k)",
   "yLabel": "Signups",
   "data": [
-    {
-      "campaign": "Search A",
-      "channel": "Search",
-      "spend": 12,
-      "signups": 340,
-      "budget": 15
-    },
-    {
-      "campaign": "Search B",
-      "channel": "Search",
-      "spend": 18,
-      "signups": 470,
-      "budget": 20
-    },
-    {
-      "campaign": "Search C",
-      "channel": "Search",
-      "spend": 25,
-      "signups": 610,
-      "budget": 30
-    },
-    {
-      "campaign": "Search D",
-      "channel": "Search",
-      "spend": 31,
-      "signups": 720,
-      "budget": 35
+    {"campaign":"Search A","channel":"Search","spend":12,"signups":340,"budget":15},
+    {"campaign":"Search B","channel":"Search","spend":18,"signups":470,"budget":20},
+    {"campaign":"Search C","channel":"Search","spend":25,"signups":610,"budget":30},
+    {"campaign":"Search D","channel":"Search","spend":31,"signups":720,"budget":35},
+    {"campaign":"Social A","channel":"Social","spend":8,"signups":150,"budget":10},
+    {"campaign":"Social B","channel":"Social","spend":15,"signups":260,"budget":18},
+    {"campaign":"Social C","channel":"Social","spend":22,"signups":330,"budget":25},
+    {"campaign":"Social D","channel":"Social","spend":35,"signups":420,"budget":40},
+    {"campaign":"Video A","channel":"Video","spend":20,"signups":210,"budget":25},
+    {"campaign":"Video B","channel":"Video","spend":30,"signups":380,"budget":35},
+    {"campaign":"Video C","channel":"Video","spend":40,"signups":480,"budget":45},
+    {"campaign":"Video D","channel":"Video","spend":52,"signups":690,"budget":60}
+  ]
+}
 ```
 
 ## `pie` — Pie chart
@@ -444,26 +390,11 @@ Shows each category's share of a whole as angles of a circle.
   "value": "amount",
   "format": "currency:USD",
   "data": [
-    {
-      "area": "Engineering",
-      "amount": 5400000
-    },
-    {
-      "area": "Sales",
-      "amount": 3100000
-    },
-    {
-      "area": "Marketing",
-      "amount": 1900000
-    },
-    {
-      "area": "Support",
-      "amount": 1200000
-    },
-    {
-      "area": "G&A",
-      "amount": 900000
-    }
+    {"area":"Engineering","amount":5400000},
+    {"area":"Sales","amount":3100000},
+    {"area":"Marketing","amount":1900000},
+    {"area":"Support","amount":1200000},
+    {"area":"G&A","amount":900000}
   ]
 }
 ```
@@ -507,26 +438,11 @@ A pie chart with a hole; the hole shows the total.
   "value": "sessions",
   "format": "compact",
   "data": [
-    {
-      "source": "Organic",
-      "sessions": 48200
-    },
-    {
-      "source": "Direct",
-      "sessions": 21800
-    },
-    {
-      "source": "Referral",
-      "sessions": 12400
-    },
-    {
-      "source": "Social",
-      "sessions": 9300
-    },
-    {
-      "source": "Email",
-      "sessions": 6100
-    }
+    {"source":"Organic","sessions":48200},
+    {"source":"Direct","sessions":21800},
+    {"source":"Referral","sessions":12400},
+    {"source":"Social","sessions":9300},
+    {"source":"Email","sessions":6100}
   ]
 }
 ```
@@ -577,38 +493,48 @@ Shows how one measure is distributed by counting values into equal-width bins.
   "showMean": true,
   "xLabel": "Response time (ms)",
   "data": [
-    {
-      "ms": 80
-    },
-    {
-      "ms": 133
-    },
-    {
-      "ms": 124
-    },
-    {
-      "ms": 137
-    },
-    {
-      "ms": 101
-    },
-    {
-      "ms": 124
-    },
-    {
-      "ms": 117
-    },
-    {
-      "ms": 153
-    },
-    {
-      "ms": 140
-    },
-    {
-      "ms": 108
-    },
-    {
-      "ms": 82
+    {"ms":80},
+    {"ms":133},
+    {"ms":124},
+    {"ms":137},
+    {"ms":101},
+    {"ms":124},
+    {"ms":117},
+    {"ms":153},
+    {"ms":140},
+    {"ms":108},
+    {"ms":82},
+    {"ms":140},
+    {"ms":125},
+    {"ms":102},
+    {"ms":97},
+    {"ms":104},
+    {"ms":133},
+    {"ms":116},
+    {"ms":137},
+    {"ms":99},
+    {"ms":128},
+    {"ms":149},
+    {"ms":125},
+    {"ms":176},
+    {"ms":177},
+    {"ms":120},
+    {"ms":170},
+    {"ms":193},
+    {"ms":126},
+    {"ms":126},
+    {"ms":170},
+    {"ms":186},
+    {"ms":106},
+    {"ms":103},
+    {"ms":114},
+    {"ms":112},
+    {"ms":145},
+    {"ms":177},
+    {"ms":113},
+    {"ms":142}
+  ]
+}
 ```
 
 ## `box` — Box plot
@@ -656,38 +582,48 @@ Summarises the distribution of a number for each group: median, quartiles, whisk
   "y": "days",
   "yLabel": "Days",
   "data": [
-    {
-      "carrier": "Aero",
-      "days": 2.3
-    },
-    {
-      "carrier": "Aero",
-      "days": 2
-    },
-    {
-      "carrier": "Aero",
-      "days": 4.6
-    },
-    {
-      "carrier": "Aero",
-      "days": 2.4
-    },
-    {
-      "carrier": "Aero",
-      "days": 4
-    },
-    {
-      "carrier": "Aero",
-      "days": 3.6
-    },
-    {
-      "carrier": "Aero",
-      "days": 2.9
-    },
-    {
-      "carrier": "Aero",
-      "days": 9.4
-    },
+    {"carrier":"Aero","days":2.3},
+    {"carrier":"Aero","days":2},
+    {"carrier":"Aero","days":4.6},
+    {"carrier":"Aero","days":2.4},
+    {"carrier":"Aero","days":4},
+    {"carrier":"Aero","days":3.6},
+    {"carrier":"Aero","days":2.9},
+    {"carrier":"Aero","days":9.4},
+    {"carrier":"Aero","days":4.8},
+    {"carrier":"Aero","days":4.2},
+    {"carrier":"Aero","days":4.7},
+    {"carrier":"Aero","days":4.4},
+    {"carrier":"Aero","days":4.8},
+    {"carrier":"Aero","days":3.8},
+    {"carrier":"Aero","days":4.7},
+    {"carrier":"Aero","days":4.8},
+    {"carrier":"Aero","days":3.4},
+    {"carrier":"Aero","days":3.1},
+    {"carrier":"Aero","days":3.3},
+    {"carrier":"Aero","days":4.4},
+    {"carrier":"Aero","days":4.4},
+    {"carrier":"Aero","days":4.1},
+    {"carrier":"Aero","days":4.5},
+    {"carrier":"Aero","days":4.3},
+    {"carrier":"Aero","days":4.2},
+    {"carrier":"Aero","days":4},
+    {"carrier":"Aero","days":3.3},
+    {"carrier":"Aero","days":3.2},
+    {"carrier":"Aero","days":2.9},
+    {"carrier":"Aero","days":4.2},
+    {"carrier":"Bolt","days":4},
+    {"carrier":"Bolt","days":3.1},
+    {"carrier":"Bolt","days":5.3},
+    {"carrier":"Bolt","days":3},
+    {"carrier":"Bolt","days":3.3},
+    {"carrier":"Bolt","days":3.3},
+    {"carrier":"Bolt","days":4.9},
+    {"carrier":"Bolt","days":14},
+    {"carrier":"Bolt","days":5.6},
+    {"carrier":"Bolt","days":3}
+  ]
+}
 ```
 
 ## `violin` — Violin plot
@@ -736,38 +672,48 @@ Shows the shape of a number's distribution for each group as a mirrored density 
   "y": "minutes",
   "yLabel": "Minutes",
   "data": [
-    {
-      "plan": "Free",
-      "minutes": 34.1
-    },
-    {
-      "plan": "Free",
-      "minutes": 6.2
-    },
-    {
-      "plan": "Free",
-      "minutes": 4.5
-    },
-    {
-      "plan": "Free",
-      "minutes": 6.2
-    },
-    {
-      "plan": "Free",
-      "minutes": 6.3
-    },
-    {
-      "plan": "Free",
-      "minutes": 38.7
-    },
-    {
-      "plan": "Free",
-      "minutes": 4.2
-    },
-    {
-      "plan": "Free",
-      "minutes": 6.4
-    },
+    {"plan":"Free","minutes":34.1},
+    {"plan":"Free","minutes":6.2},
+    {"plan":"Free","minutes":4.5},
+    {"plan":"Free","minutes":6.2},
+    {"plan":"Free","minutes":6.3},
+    {"plan":"Free","minutes":38.7},
+    {"plan":"Free","minutes":4.2},
+    {"plan":"Free","minutes":6.4},
+    {"plan":"Free","minutes":10.6},
+    {"plan":"Free","minutes":10.6},
+    {"plan":"Free","minutes":11.2},
+    {"plan":"Free","minutes":5.8},
+    {"plan":"Free","minutes":33.3},
+    {"plan":"Free","minutes":2.6},
+    {"plan":"Free","minutes":38.4},
+    {"plan":"Free","minutes":7.2},
+    {"plan":"Free","minutes":6.3},
+    {"plan":"Free","minutes":9.4},
+    {"plan":"Free","minutes":12.2},
+    {"plan":"Free","minutes":7.2},
+    {"plan":"Free","minutes":5.6},
+    {"plan":"Free","minutes":6.6},
+    {"plan":"Free","minutes":12.9},
+    {"plan":"Free","minutes":4.1},
+    {"plan":"Free","minutes":9.2},
+    {"plan":"Free","minutes":10.7},
+    {"plan":"Free","minutes":9},
+    {"plan":"Free","minutes":10.4},
+    {"plan":"Free","minutes":5.6},
+    {"plan":"Free","minutes":7.8},
+    {"plan":"Free","minutes":12.9},
+    {"plan":"Free","minutes":36.1},
+    {"plan":"Free","minutes":5.5},
+    {"plan":"Free","minutes":7.6},
+    {"plan":"Free","minutes":8.2},
+    {"plan":"Free","minutes":11.9},
+    {"plan":"Free","minutes":11.8},
+    {"plan":"Free","minutes":12.4},
+    {"plan":"Free","minutes":9},
+    {"plan":"Free","minutes":7.2}
+  ]
+}
 ```
 
 ## `heatmap` — Heatmap
@@ -809,38 +755,33 @@ Colours a grid of cells by a number: one axis per category, darker means larger.
   "y": "day",
   "value": "tickets",
   "data": [
-    {
-      "day": "Mon",
-      "hour": "09:00",
-      "tickets": 19
-    },
-    {
-      "day": "Mon",
-      "hour": "11:00",
-      "tickets": 37
-    },
-    {
-      "day": "Mon",
-      "hour": "13:00",
-      "tickets": 39
-    },
-    {
-      "day": "Mon",
-      "hour": "15:00",
-      "tickets": 22
-    },
-    {
-      "day": "Mon",
-      "hour": "17:00",
-      "tickets": 13
-    },
-    {
-      "day": "Tue",
-      "hour": "09:00",
-      "tickets": 21
-    },
-    {
-      "day": "Tue",
+    {"day":"Mon","hour":"09:00","tickets":19},
+    {"day":"Mon","hour":"11:00","tickets":37},
+    {"day":"Mon","hour":"13:00","tickets":39},
+    {"day":"Mon","hour":"15:00","tickets":22},
+    {"day":"Mon","hour":"17:00","tickets":13},
+    {"day":"Tue","hour":"09:00","tickets":21},
+    {"day":"Tue","hour":"11:00","tickets":39},
+    {"day":"Tue","hour":"13:00","tickets":55},
+    {"day":"Tue","hour":"15:00","tickets":24},
+    {"day":"Tue","hour":"17:00","tickets":15},
+    {"day":"Wed","hour":"09:00","tickets":23},
+    {"day":"Wed","hour":"11:00","tickets":41},
+    {"day":"Wed","hour":"13:00","tickets":43},
+    {"day":"Wed","hour":"15:00","tickets":26},
+    {"day":"Wed","hour":"17:00","tickets":17},
+    {"day":"Thu","hour":"09:00","tickets":25},
+    {"day":"Thu","hour":"11:00","tickets":43},
+    {"day":"Thu","hour":"13:00","tickets":45},
+    {"day":"Thu","hour":"15:00","tickets":28},
+    {"day":"Thu","hour":"17:00","tickets":19},
+    {"day":"Fri","hour":"09:00","tickets":27},
+    {"day":"Fri","hour":"11:00","tickets":45},
+    {"day":"Fri","hour":"13:00","tickets":47},
+    {"day":"Fri","hour":"15:00","tickets":30},
+    {"day":"Fri","hour":"17:00","tickets":21}
+  ]
+}
 ```
 
 ## `calendar` — Calendar heatmap
@@ -878,39 +819,48 @@ One cell per day, weeks as columns and weekdays as rows, coloured by a number: a
   "x": "date",
   "value": "commits",
   "data": [
-    {
-      "date": "2026-01-01",
-      "commits": 9
-    },
-    {
-      "date": "2026-01-02",
-      "commits": 2
-    },
-    {
-      "date": "2026-01-03",
-      "commits": 1
-    },
-    {
-      "date": "2026-01-04",
-      "commits": 1
-    },
-    {
-      "date": "2026-01-05",
-      "commits": 6
-    },
-    {
-      "date": "2026-01-07",
-      "commits": 3
-    },
-    {
-      "date": "2026-01-08",
-      "commits": 7
-    },
-    {
-      "date": "2026-01-09",
-      "commits": 6
-    },
-    {
+    {"date":"2026-01-01","commits":9},
+    {"date":"2026-01-02","commits":2},
+    {"date":"2026-01-03","commits":1},
+    {"date":"2026-01-04","commits":1},
+    {"date":"2026-01-05","commits":6},
+    {"date":"2026-01-07","commits":3},
+    {"date":"2026-01-08","commits":7},
+    {"date":"2026-01-09","commits":6},
+    {"date":"2026-01-10","commits":0},
+    {"date":"2026-01-11","commits":0},
+    {"date":"2026-01-12","commits":9},
+    {"date":"2026-01-13","commits":2},
+    {"date":"2026-01-14","commits":3},
+    {"date":"2026-01-15","commits":6},
+    {"date":"2026-01-16","commits":9},
+    {"date":"2026-01-17","commits":1},
+    {"date":"2026-01-18","commits":1},
+    {"date":"2026-01-19","commits":5},
+    {"date":"2026-01-20","commits":8},
+    {"date":"2026-01-21","commits":6},
+    {"date":"2026-01-22","commits":7},
+    {"date":"2026-01-23","commits":7},
+    {"date":"2026-01-24","commits":2},
+    {"date":"2026-01-25","commits":1},
+    {"date":"2026-01-26","commits":6},
+    {"date":"2026-01-27","commits":10},
+    {"date":"2026-01-28","commits":9},
+    {"date":"2026-01-30","commits":10},
+    {"date":"2026-01-31","commits":1},
+    {"date":"2026-02-01","commits":1},
+    {"date":"2026-02-02","commits":5},
+    {"date":"2026-02-03","commits":4},
+    {"date":"2026-02-04","commits":7},
+    {"date":"2026-02-05","commits":10},
+    {"date":"2026-02-06","commits":9},
+    {"date":"2026-02-07","commits":1},
+    {"date":"2026-02-08","commits":0},
+    {"date":"2026-02-09","commits":5},
+    {"date":"2026-02-10","commits":3},
+    {"date":"2026-02-11","commits":6}
+  ]
+}
 ```
 
 ## `waterfall` — Waterfall chart
@@ -965,33 +915,16 @@ Shows how a starting value becomes a final one through signed steps: each change
   "labels": true,
   "yLabel": "USD m",
   "data": [
-    {
-      "item": "Revenue",
-      "amount": 420
-    },
-    {
-      "item": "Cost of sales",
-      "amount": -168
-    },
-    {
-      "item": "Gross profit"
-    },
-    {
-      "item": "R&D",
-      "amount": -61
-    },
-    {
-      "item": "Sales & marketing",
-      "amount": -74
-    },
-    {
-      "item": "Other income",
-      "amount": 12
-    },
-    {
-      "item": "Tax",
-      "amount": -28
-    },
+    {"item":"Revenue","amount":420},
+    {"item":"Cost of sales","amount":-168},
+    {"item":"Gross profit"},
+    {"item":"R&D","amount":-61},
+    {"item":"Sales & marketing","amount":-74},
+    {"item":"Other income","amount":12},
+    {"item":"Tax","amount":-28},
+    {"item":"Net income"}
+  ]
+}
 ```
 
 ## `bullet` — Bullet chart
@@ -1046,32 +979,12 @@ Compares one value per measure with its target, against qualitative ranges (poor
   ],
   "scale": "each",
   "data": [
-    {
-      "kpi": "Revenue (USD k)",
-      "actual": 270,
-      "target": 250,
-      "poor": 150,
-      "fair": 225,
-      "good": 300
-    },
-    {
-      "kpi": "Profit (%)",
-      "actual": 22.5,
-      "target": 26,
-      "poor": 20,
-      "fair": 25,
-      "good": 30
-    },
-    {
-      "kpi": "New customers",
-      "actual": 1640,
-      "target": 2000,
-      "poor": 1400,
-      "fair": 2000,
-      "good": 2500
-    },
-    {
-      "kpi": "Satisfaction (1-5)",
+    {"kpi":"Revenue (USD k)","actual":270,"target":250,"poor":150,"fair":225,"good":300},
+    {"kpi":"Profit (%)","actual":22.5,"target":26,"poor":20,"fair":25,"good":30},
+    {"kpi":"New customers","actual":1640,"target":2000,"poor":1400,"fair":2000,"good":2500},
+    {"kpi":"Satisfaction (1-5)","actual":4.4,"target":4.5,"poor":3.5,"fair":4.25,"good":5}
+  ]
+}
 ```
 
 ## `bump` — Bump chart
@@ -1120,38 +1033,38 @@ Shows how the rank of each series changes along an ordered x: rank 1 on top, one
   "y": "share",
   "series": "language",
   "data": [
-    {
-      "year": 2022,
-      "language": "Python",
-      "share": 17
-    },
-    {
-      "year": 2023,
-      "language": "Python",
-      "share": 19
-    },
-    {
-      "year": 2024,
-      "language": "Python",
-      "share": 21
-    },
-    {
-      "year": 2025,
-      "language": "Python",
-      "share": 23
-    },
-    {
-      "year": 2026,
-      "language": "Python",
-      "share": 25
-    },
-    {
-      "year": 2022,
-      "language": "JavaScript",
-      "share": 21
-    },
-    {
-      "year": 2023,
+    {"year":2022,"language":"Python","share":17},
+    {"year":2023,"language":"Python","share":19},
+    {"year":2024,"language":"Python","share":21},
+    {"year":2025,"language":"Python","share":23},
+    {"year":2026,"language":"Python","share":25},
+    {"year":2022,"language":"JavaScript","share":21},
+    {"year":2023,"language":"JavaScript","share":20},
+    {"year":2024,"language":"JavaScript","share":19},
+    {"year":2025,"language":"JavaScript","share":18},
+    {"year":2026,"language":"JavaScript","share":17},
+    {"year":2022,"language":"TypeScript","share":9},
+    {"year":2023,"language":"TypeScript","share":12},
+    {"year":2024,"language":"TypeScript","share":15},
+    {"year":2025,"language":"TypeScript","share":17},
+    {"year":2026,"language":"TypeScript","share":19},
+    {"year":2022,"language":"Java","share":14},
+    {"year":2023,"language":"Java","share":13},
+    {"year":2024,"language":"Java","share":11},
+    {"year":2025,"language":"Java","share":10},
+    {"year":2026,"language":"Java","share":9},
+    {"year":2022,"language":"Go","share":6},
+    {"year":2023,"language":"Go","share":7},
+    {"year":2024,"language":"Go","share":8},
+    {"year":2025,"language":"Go","share":9},
+    {"year":2026,"language":"Go","share":10},
+    {"year":2022,"language":"Rust","share":3},
+    {"year":2023,"language":"Rust","share":4},
+    {"year":2024,"language":"Rust","share":6},
+    {"year":2025,"language":"Rust","share":8},
+    {"year":2026,"language":"Rust","share":11}
+  ]
+}
 ```
 
 ## `timeline` — Timeline
@@ -1210,29 +1123,15 @@ Floating horizontal bars from a start to an end, one lane per task or resource: 
     }
   ],
   "data": [
-    {
-      "task": "Research",
-      "team": "Design",
-      "from": "2026-03-02",
-      "to": "2026-03-20"
-    },
-    {
-      "task": "Wireframes",
-      "team": "Design",
-      "from": "2026-03-16",
-      "to": "2026-04-03"
-    },
-    {
-      "task": "API",
-      "team": "Backend",
-      "from": "2026-03-23",
-      "to": "2026-04-24"
-    },
-    {
-      "task": "Web app",
-      "team": "Frontend",
-      "from": "2026-04-06",
-      "to": "2026-05-08"
+    {"task":"Research","team":"Design","from":"2026-03-02","to":"2026-03-20"},
+    {"task":"Wireframes","team":"Design","from":"2026-03-16","to":"2026-04-03"},
+    {"task":"API","team":"Backend","from":"2026-03-23","to":"2026-04-24"},
+    {"task":"Web app","team":"Frontend","from":"2026-04-06","to":"2026-05-08"},
+    {"task":"Load tests","team":"Backend","from":"2026-04-27","to":"2026-05-08"},
+    {"task":"Docs","team":"Frontend","from":"2026-04-20","to":"2026-05-15"},
+    {"task":"Launch","team":"Design","from":"2026-05-15","to":"2026-05-19"}
+  ]
+}
 ```
 
 ## `radar` — Radar chart
@@ -1276,35 +1175,14 @@ Compares a few items across several measures on spokes around a centre; each ite
   ],
   "max": 10,
   "data": [
-    {
-      "measure": "Battery",
-      "Alpha": 8,
-      "Beta": 6
-    },
-    {
-      "measure": "Camera",
-      "Alpha": 6,
-      "Beta": 9
-    },
-    {
-      "measure": "Display",
-      "Alpha": 9,
-      "Beta": 8
-    },
-    {
-      "measure": "Speed",
-      "Alpha": 7,
-      "Beta": 9
-    },
-    {
-      "measure": "Design",
-      "Alpha": 6,
-      "Beta": 7
-    },
-    {
-      "measure": "Price",
-      "Alpha": 9,
-      "Beta": 5
+    {"measure":"Battery","Alpha":8,"Beta":6},
+    {"measure":"Camera","Alpha":6,"Beta":9},
+    {"measure":"Display","Alpha":9,"Beta":8},
+    {"measure":"Speed","Alpha":7,"Beta":9},
+    {"measure":"Design","Alpha":6,"Beta":7},
+    {"measure":"Price","Alpha":9,"Beta":5}
+  ]
+}
 ```
 
 ## `treemap` — Treemap
@@ -1345,37 +1223,17 @@ Shows parts of a whole as nested rectangles whose area is the value; an optional
   "group": "line",
   "format": "compact",
   "data": [
-    {
-      "line": "Cloud",
-      "product": "Compute",
-      "revenue": 420
-    },
-    {
-      "line": "Cloud",
-      "product": "Storage",
-      "revenue": 260
-    },
-    {
-      "line": "Cloud",
-      "product": "Network",
-      "revenue": 110
-    },
-    {
-      "line": "Apps",
-      "product": "Mail",
-      "revenue": 190
-    },
-    {
-      "line": "Apps",
-      "product": "Docs",
-      "revenue": 150
-    },
-    {
-      "line": "Apps",
-      "product": "Chat",
-      "revenue": 90
-    },
-    {
+    {"line":"Cloud","product":"Compute","revenue":420},
+    {"line":"Cloud","product":"Storage","revenue":260},
+    {"line":"Cloud","product":"Network","revenue":110},
+    {"line":"Apps","product":"Mail","revenue":190},
+    {"line":"Apps","product":"Docs","revenue":150},
+    {"line":"Apps","product":"Chat","revenue":90},
+    {"line":"Services","product":"Support","revenue":160},
+    {"line":"Services","product":"Consulting","revenue":120},
+    {"line":"Devices","product":"Hubs","revenue":70}
+  ]
+}
 ```
 
 ## `sunburst` — Sunburst
@@ -1418,34 +1276,23 @@ Shows a hierarchy as rings: the first level in the middle ring, each level outsi
   "value": "sales",
   "format": "compact",
   "data": [
-    {
-      "region": "Europe",
-      "country": "Germany",
-      "city": "Berlin",
-      "sales": 320
-    },
-    {
-      "region": "Europe",
-      "country": "Germany",
-      "city": "Munich",
-      "sales": 210
-    },
-    {
-      "region": "Europe",
-      "country": "France",
-      "city": "Paris",
-      "sales": 380
-    },
-    {
-      "region": "Europe",
-      "country": "France",
-      "city": "Lyon",
-      "sales": 90
-    },
-    {
-      "region": "Europe",
-      "country": "Spain",
-      "city": "Madrid",
+    {"region":"Europe","country":"Germany","city":"Berlin","sales":320},
+    {"region":"Europe","country":"Germany","city":"Munich","sales":210},
+    {"region":"Europe","country":"France","city":"Paris","sales":380},
+    {"region":"Europe","country":"France","city":"Lyon","sales":90},
+    {"region":"Europe","country":"Spain","city":"Madrid","sales":150},
+    {"region":"Asia","country":"Japan","city":"Tokyo","sales":460},
+    {"region":"Asia","country":"Japan","city":"Osaka","sales":170},
+    {"region":"Asia","country":"Taiwan","city":"Taipei","sales":240},
+    {"region":"Asia","country":"Taiwan","city":"Kaohsiung","sales":80},
+    {"region":"Asia","country":"India","city":"Mumbai","sales":200},
+    {"region":"Asia","country":"India","city":"Delhi","sales":160},
+    {"region":"Americas","country":"USA","city":"New York","sales":410},
+    {"region":"Americas","country":"USA","city":"Chicago","sales":190},
+    {"region":"Americas","country":"Brazil","city":"São Paulo","sales":170},
+    {"region":"Americas","country":"Canada","city":"Toronto","sales":130}
+  ]
+}
 ```
 
 ## `sankey` — Sankey diagram
@@ -1484,37 +1331,19 @@ Shows how a quantity flows between stages: bands between nodes, the band width i
   "value": "sessions",
   "format": "compact",
   "data": [
-    {
-      "from": "Search",
-      "to": "Home",
-      "sessions": 5200
-    },
-    {
-      "from": "Social",
-      "to": "Home",
-      "sessions": 2100
-    },
-    {
-      "from": "Direct",
-      "to": "Home",
-      "sessions": 3000
-    },
-    {
-      "from": "Search",
-      "to": "Pricing",
-      "sessions": 1800
-    },
-    {
-      "from": "Home",
-      "to": "Pricing",
-      "sessions": 4100
-    },
-    {
-      "from": "Home",
-      "to": "Docs",
-      "sessions": 3600
-    },
-    {
+    {"from":"Search","to":"Home","sessions":5200},
+    {"from":"Social","to":"Home","sessions":2100},
+    {"from":"Direct","to":"Home","sessions":3000},
+    {"from":"Search","to":"Pricing","sessions":1800},
+    {"from":"Home","to":"Pricing","sessions":4100},
+    {"from":"Home","to":"Docs","sessions":3600},
+    {"from":"Home","to":"Left","sessions":2600},
+    {"from":"Pricing","to":"Signed up","sessions":1700},
+    {"from":"Pricing","to":"Left","sessions":4200},
+    {"from":"Docs","to":"Signed up","sessions":900},
+    {"from":"Docs","to":"Left","sessions":2700}
+  ]
+}
 ```
 
 ## `chord` — Chord diagram
@@ -1553,37 +1382,17 @@ Shows how much flows between every pair of groups on a circle: an arc for each g
   "value": "billions",
   "format": "integer",
   "data": [
-    {
-      "from": "Asia",
-      "to": "Europe",
-      "billions": 120
-    },
-    {
-      "from": "Europe",
-      "to": "Asia",
-      "billions": 95
-    },
-    {
-      "from": "Asia",
-      "to": "Americas",
-      "billions": 150
-    },
-    {
-      "from": "Americas",
-      "to": "Asia",
-      "billions": 70
-    },
-    {
-      "from": "Europe",
-      "to": "Americas",
-      "billions": 85
-    },
-    {
-      "from": "Americas",
-      "to": "Europe",
-      "billions": 110
-    },
-    {
+    {"from":"Asia","to":"Europe","billions":120},
+    {"from":"Europe","to":"Asia","billions":95},
+    {"from":"Asia","to":"Americas","billions":150},
+    {"from":"Americas","to":"Asia","billions":70},
+    {"from":"Europe","to":"Americas","billions":85},
+    {"from":"Americas","to":"Europe","billions":110},
+    {"from":"Africa","to":"Europe","billions":45},
+    {"from":"Europe","to":"Africa","billions":30},
+    {"from":"Asia","to":"Africa","billions":40}
+  ]
+}
 ```
 
 ## `parallel` — Parallel coordinates
@@ -1624,34 +1433,44 @@ Draws each row as a line across several vertical axes, one per measure, to compa
   ],
   "series": "drive",
   "data": [
-    {
-      "model": "M1",
-      "drive": "Electric",
-      "price": 71,
-      "power": 346,
-      "weight": 1850,
-      "range": 533
-    },
-    {
-      "model": "M2",
-      "drive": "Hybrid",
-      "price": 24,
-      "power": 185,
-      "weight": 1531,
-      "range": 768
-    },
-    {
-      "model": "M3",
-      "drive": "Petrol",
-      "price": 44,
-      "power": 248,
-      "weight": 1358,
-      "range": 776
-    },
-    {
-      "model": "M4",
-      "drive": "Electric",
-      "price": 49,
+    {"model":"M1","drive":"Electric","price":71,"power":346,"weight":1850,"range":533},
+    {"model":"M2","drive":"Hybrid","price":24,"power":185,"weight":1531,"range":768},
+    {"model":"M3","drive":"Petrol","price":44,"power":248,"weight":1358,"range":776},
+    {"model":"M4","drive":"Electric","price":49,"power":246,"weight":1691,"range":412},
+    {"model":"M5","drive":"Hybrid","price":40,"power":244,"weight":1581,"range":826},
+    {"model":"M6","drive":"Petrol","price":47,"power":264,"weight":1392,"range":816},
+    {"model":"M7","drive":"Electric","price":41,"power":222,"weight":1694,"range":366},
+    {"model":"M8","drive":"Hybrid","price":49,"power":285,"weight":1646,"range":902},
+    {"model":"M9","drive":"Petrol","price":40,"power":228,"weight":1321,"range":733},
+    {"model":"M10","drive":"Electric","price":35,"power":229,"weight":1824,"range":336},
+    {"model":"M11","drive":"Hybrid","price":29,"power":224,"weight":1653,"range":910},
+    {"model":"M12","drive":"Petrol","price":55,"power":318,"weight":1536,"range":984},
+    {"model":"M13","drive":"Electric","price":34,"power":247,"weight":1930,"range":331},
+    {"model":"M14","drive":"Hybrid","price":29,"power":221,"weight":1635,"range":889},
+    {"model":"M15","drive":"Petrol","price":40,"power":252,"weight":1441,"range":873},
+    {"model":"M16","drive":"Electric","price":71,"power":346,"weight":1849,"range":534},
+    {"model":"M17","drive":"Hybrid","price":39,"power":257,"weight":1658,"range":916},
+    {"model":"M18","drive":"Petrol","price":48,"power":272,"weight":1417,"range":845},
+    {"model":"M19","drive":"Electric","price":47,"power":258,"weight":1783,"range":401},
+    {"model":"M20","drive":"Hybrid","price":52,"power":290,"weight":1626,"range":878},
+    {"model":"M21","drive":"Petrol","price":44,"power":228,"weight":1259,"range":660},
+    {"model":"M22","drive":"Electric","price":60,"power":320,"weight":1890,"range":475},
+    {"model":"M23","drive":"Hybrid","price":45,"power":244,"weight":1503,"range":735},
+    {"model":"M24","drive":"Petrol","price":57,"power":269,"weight":1262,"range":664},
+    {"model":"M25","drive":"Electric","price":61,"power":309,"weight":1818,"range":477},
+    {"model":"M26","drive":"Hybrid","price":42,"power":272,"weight":1687,"range":950},
+    {"model":"M27","drive":"Petrol","price":62,"power":299,"weight":1334,"range":748},
+    {"model":"M28","drive":"Electric","price":68,"power":340,"weight":1868,"range":514},
+    {"model":"M29","drive":"Hybrid","price":45,"power":285,"weight":1706,"range":972},
+    {"model":"M30","drive":"Petrol","price":61,"power":330,"weight":1506,"range":948},
+    {"model":"M31","drive":"Electric","price":63,"power":335,"weight":1918,"range":489},
+    {"model":"M32","drive":"Hybrid","price":33,"power":242,"weight":1676,"range":937},
+    {"model":"M33","drive":"Petrol","price":39,"power":223,"weight":1310,"range":720},
+    {"model":"M34","drive":"Electric","price":42,"power":242,"weight":1779,"range":374},
+    {"model":"M35","drive":"Hybrid","price":45,"power":282,"weight":1691,"range":955},
+    {"model":"M36","drive":"Petrol","price":61,"power":330,"weight":1503,"range":945}
+  ]
+}
 ```
 
 ## `funnel` — Funnel chart
@@ -1691,26 +1510,11 @@ Shows how many remain at each stage of a process, as centred bars whose width is
   "value": "sessions",
   "format": "integer",
   "data": [
-    {
-      "step": "Visited product",
-      "sessions": 48200
-    },
-    {
-      "step": "Added to cart",
-      "sessions": 12650
-    },
-    {
-      "step": "Started checkout",
-      "sessions": 7410
-    },
-    {
-      "step": "Entered payment",
-      "sessions": 5120
-    },
-    {
-      "step": "Purchased",
-      "sessions": 4380
-    }
+    {"step":"Visited product","sessions":48200},
+    {"step":"Added to cart","sessions":12650},
+    {"step":"Started checkout","sessions":7410},
+    {"step":"Entered payment","sessions":5120},
+    {"step":"Purchased","sessions":4380}
   ]
 }
 ```
@@ -1752,26 +1556,11 @@ Shows each category's share of a whole as a count of squares in a fixed grid (10
   "value": "answers",
   "format": "integer",
   "data": [
-    {
-      "mode": "Transit",
-      "answers": 888
-    },
-    {
-      "mode": "Car",
-      "answers": 672
-    },
-    {
-      "mode": "Bicycle",
-      "answers": 408
-    },
-    {
-      "mode": "Walk",
-      "answers": 312
-    },
-    {
-      "mode": "Remote",
-      "answers": 120
-    }
+    {"mode":"Transit","answers":888},
+    {"mode":"Car","answers":672},
+    {"mode":"Bicycle","answers":408},
+    {"mode":"Walk","answers":312},
+    {"mode":"Remote","answers":120}
   ]
 }
 ```
@@ -1824,36 +1613,48 @@ Places one dot per row along a number axis, pushed aside so no dot hides another
   "label": "id",
   "xLabel": "Response time (ms)",
   "data": [
-    {
-      "id": "EU-1",
-      "region": "Europe",
-      "cache": "Hit",
-      "ms": 83
-    },
-    {
-      "id": "EU-2",
-      "region": "Europe",
-      "cache": "Hit",
-      "ms": 44
-    },
-    {
-      "id": "EU-3",
-      "region": "Europe",
-      "cache": "Miss",
-      "ms": 178
-    },
-    {
-      "id": "EU-4",
-      "region": "Europe",
-      "cache": "Hit",
-      "ms": 55
-    },
-    {
-      "id": "EU-5",
-      "region": "Europe",
-      "cache": "Hit",
-      "ms": 41
-    },
+    {"id":"EU-1","region":"Europe","cache":"Hit","ms":83},
+    {"id":"EU-2","region":"Europe","cache":"Hit","ms":44},
+    {"id":"EU-3","region":"Europe","cache":"Miss","ms":178},
+    {"id":"EU-4","region":"Europe","cache":"Hit","ms":55},
+    {"id":"EU-5","region":"Europe","cache":"Hit","ms":41},
+    {"id":"EU-6","region":"Europe","cache":"Miss","ms":226},
+    {"id":"EU-7","region":"Europe","cache":"Hit","ms":45},
+    {"id":"EU-8","region":"Europe","cache":"Hit","ms":50},
+    {"id":"EU-9","region":"Europe","cache":"Miss","ms":206},
+    {"id":"EU-10","region":"Europe","cache":"Hit","ms":66},
+    {"id":"EU-11","region":"Europe","cache":"Hit","ms":66},
+    {"id":"EU-12","region":"Europe","cache":"Miss","ms":194},
+    {"id":"EU-13","region":"Europe","cache":"Hit","ms":85},
+    {"id":"EU-14","region":"Europe","cache":"Hit","ms":44},
+    {"id":"EU-15","region":"Europe","cache":"Miss","ms":228},
+    {"id":"EU-16","region":"Europe","cache":"Hit","ms":43},
+    {"id":"EU-17","region":"Europe","cache":"Hit","ms":46},
+    {"id":"EU-18","region":"Europe","cache":"Miss","ms":223},
+    {"id":"EU-19","region":"Europe","cache":"Hit","ms":72},
+    {"id":"EU-20","region":"Europe","cache":"Hit","ms":53},
+    {"id":"EU-21","region":"Europe","cache":"Miss","ms":184},
+    {"id":"EU-22","region":"Europe","cache":"Hit","ms":49},
+    {"id":"EU-23","region":"Europe","cache":"Hit","ms":78},
+    {"id":"EU-24","region":"Europe","cache":"Miss","ms":148},
+    {"id":"EU-25","region":"Europe","cache":"Hit","ms":72},
+    {"id":"EU-26","region":"Europe","cache":"Hit","ms":77},
+    {"id":"EU-27","region":"Europe","cache":"Miss","ms":183},
+    {"id":"EU-28","region":"Europe","cache":"Hit","ms":74},
+    {"id":"EU-29","region":"Europe","cache":"Hit","ms":43},
+    {"id":"EU-30","region":"Europe","cache":"Miss","ms":200},
+    {"id":"EU-31","region":"Europe","cache":"Hit","ms":78},
+    {"id":"EU-32","region":"Europe","cache":"Hit","ms":83},
+    {"id":"EU-33","region":"Europe","cache":"Miss","ms":188},
+    {"id":"EU-34","region":"Europe","cache":"Hit","ms":63},
+    {"id":"EU-35","region":"Europe","cache":"Hit","ms":55},
+    {"id":"EU-36","region":"Europe","cache":"Miss","ms":212},
+    {"id":"EU-37","region":"Europe","cache":"Hit","ms":73},
+    {"id":"EU-38","region":"Europe","cache":"Hit","ms":81},
+    {"id":"EU-39","region":"Europe","cache":"Miss","ms":188},
+    {"id":"EU-40","region":"Europe","cache":"Hit","ms":64}
+  ]
+}
 ```
 
 ## `gauge` — Gauge
@@ -1905,29 +1706,11 @@ Shows one value (or up to six, one per row) as the filled length of an arc betwe
   "max": 1,
   "format": "percent",
   "data": [
-    {
-      "resource": "CPU",
-      "used": 0.72,
-      "plan": 0.7,
-      "good": 0.6,
-      "busy": 0.85,
-      "saturated": 1
-    },
-    {
-      "resource": "Memory",
-      "used": 0.54,
-      "plan": 0.7,
-      "good": 0.6,
-      "busy": 0.85,
-      "saturated": 1
-    },
-    {
-      "resource": "Disk",
-      "used": 0.91,
-      "plan": 0.7,
-      "good": 0.6,
-      "busy": 0.85,
-      "saturated": 1
+    {"resource":"CPU","used":0.72,"plan":0.7,"good":0.6,"busy":0.85,"saturated":1},
+    {"resource":"Memory","used":0.54,"plan":0.7,"good":0.6,"busy":0.85,"saturated":1},
+    {"resource":"Disk","used":0.91,"plan":0.7,"good":0.6,"busy":0.85,"saturated":1}
+  ]
+}
 ```
 
 ## `wordcloud` — Word cloud
@@ -1966,38 +1749,32 @@ Shows words or short phrases sized by a value (a count, a weight), packed on a s
   "value": "mentions",
   "format": "integer",
   "data": [
-    {
-      "term": "delivery",
-      "mentions": 214
-    },
-    {
-      "term": "price",
-      "mentions": 188
-    },
-    {
-      "term": "quality",
-      "mentions": 161
-    },
-    {
-      "term": "support",
-      "mentions": 132
-    },
-    {
-      "term": "battery",
-      "mentions": 118
-    },
-    {
-      "term": "screen",
-      "mentions": 97
-    },
-    {
-      "term": "size",
-      "mentions": 84
-    },
-    {
-      "term": "setup",
-      "mentions": 71
-    },
+    {"term":"delivery","mentions":214},
+    {"term":"price","mentions":188},
+    {"term":"quality","mentions":161},
+    {"term":"support","mentions":132},
+    {"term":"battery","mentions":118},
+    {"term":"screen","mentions":97},
+    {"term":"size","mentions":84},
+    {"term":"setup","mentions":71},
+    {"term":"refund","mentions":63},
+    {"term":"app","mentions":58},
+    {"term":"packaging","mentions":49},
+    {"term":"warranty","mentions":44},
+    {"term":"colour","mentions":38},
+    {"term":"manual","mentions":31},
+    {"term":"noise","mentions":27},
+    {"term":"weight","mentions":24},
+    {"term":"charger","mentions":21},
+    {"term":"strap","mentions":17},
+    {"term":"firmware","mentions":15},
+    {"term":"returns","mentions":12},
+    {"term":"sound","mentions":11},
+    {"term":"buttons","mentions":9},
+    {"term":"case","mentions":8},
+    {"term":"gift","mentions":6}
+  ]
+}
 ```
 
 ## `scatter3d` — 3D scatter plot
@@ -2049,33 +1826,35 @@ Places each row as a point in a box by three numbers (x, y and the vertical z), 
   "yLabel": "Depth (mm)",
   "zLabel": "Height (mm)",
   "data": [
-    {
-      "id": "A1",
-      "kind": "Kind A",
-      "width": 20,
-      "depth": 36,
-      "height": 12
-    },
-    {
-      "id": "A2",
-      "kind": "Kind A",
-      "width": 25.9,
-      "depth": 26,
-      "height": 15.9
-    },
-    {
-      "id": "A3",
-      "kind": "Kind A",
-      "width": 18.5,
-      "depth": 29.3,
-      "height": 16.9
-    },
-    {
-      "id": "A4",
-      "kind": "Kind A",
-      "width": 14.4,
-      "depth": 34.9,
-      "height": 14.1
+    {"id":"A1","kind":"Kind A","width":20,"depth":36,"height":12},
+    {"id":"A2","kind":"Kind A","width":25.9,"depth":26,"height":15.9},
+    {"id":"A3","kind":"Kind A","width":18.5,"depth":29.3,"height":16.9},
+    {"id":"A4","kind":"Kind A","width":14.4,"depth":34.9,"height":14.1},
+    {"id":"A5","kind":"Kind A","width":23,"depth":24.2,"height":9.8},
+    {"id":"A6","kind":"Kind A","width":24.8,"depth":32.9,"height":7.1},
+    {"id":"A7","kind":"Kind A","width":15.8,"depth":32,"height":8.1},
+    {"id":"A8","kind":"Kind A","width":16.3,"depth":24.5,"height":12.1},
+    {"id":"A9","kind":"Kind A","width":25.2,"depth":35.4,"height":16},
+    {"id":"B1","kind":"Kind B","width":39,"depth":45.5,"height":21.7},
+    {"id":"B2","kind":"Kind B","width":36.6,"depth":45.6,"height":17.6},
+    {"id":"B3","kind":"Kind B","width":28.3,"depth":53.7,"height":16},
+    {"id":"B4","kind":"Kind B","width":32.9,"depth":42.8,"height":18.2},
+    {"id":"B5","kind":"Kind B","width":40,"depth":49.2,"height":22.6},
+    {"id":"B6","kind":"Kind B","width":33.5,"depth":51.6,"height":25.7},
+    {"id":"B7","kind":"Kind B","width":28.1,"depth":42,"height":25.3},
+    {"id":"B8","kind":"Kind B","width":36,"depth":52.4,"height":21.6},
+    {"id":"B9","kind":"Kind B","width":39.4,"depth":48.1,"height":17.5},
+    {"id":"C1","kind":"Kind C","width":53.5,"depth":34.1,"height":28.6},
+    {"id":"C2","kind":"Kind C","width":44.8,"depth":44,"height":32.9},
+    {"id":"C3","kind":"Kind C","width":43.4,"depth":33.9,"height":35},
+    {"id":"C4","kind":"Kind C","width":52.4,"depth":37.4,"height":33.3},
+    {"id":"C5","kind":"Kind C","width":51.5,"depth":42.8,"height":29.1},
+    {"id":"C6","kind":"Kind C","width":42.7,"depth":32.1,"height":25.6},
+    {"id":"C7","kind":"Kind C","width":45.9,"depth":41,"height":25.4},
+    {"id":"C8","kind":"Kind C","width":53.8,"depth":39.9,"height":28.7},
+    {"id":"C9","kind":"Kind C","width":48.6,"depth":32.5,"height":33}
+  ]
+}
 ```
 
 ## `surface` — Surface
@@ -2124,34 +1903,48 @@ Draws z over a regular grid of x and y as a coloured surface in a box (colour is
   "zLabel": "Yield (%)",
   "format": "fixed:1",
   "data": [
-    {
-      "temp": 14,
-      "pressure": 1,
-      "yield": 50.3
-    },
-    {
-      "temp": 14,
-      "pressure": 1.8,
-      "yield": 57.7
-    },
-    {
-      "temp": 14,
-      "pressure": 2.6,
-      "yield": 63.1
-    },
-    {
-      "temp": 14,
-      "pressure": 3.4,
-      "yield": 66.6
-    },
-    {
-      "temp": 14,
-      "pressure": 4.2,
-      "yield": 68.2
-    },
-    {
-      "temp": 14,
-      "pressure": 5,
+    {"temp":14,"pressure":1,"yield":50.3},
+    {"temp":14,"pressure":1.8,"yield":57.7},
+    {"temp":14,"pressure":2.6,"yield":63.1},
+    {"temp":14,"pressure":3.4,"yield":66.6},
+    {"temp":14,"pressure":4.2,"yield":68.2},
+    {"temp":14,"pressure":5,"yield":67.9},
+    {"temp":14,"pressure":5.8,"yield":65.7},
+    {"temp":14,"pressure":6.6,"yield":61.5},
+    {"temp":14,"pressure":7.4,"yield":55.4},
+    {"temp":14,"pressure":8.2,"yield":47.4},
+    {"temp":14,"pressure":9,"yield":37.5},
+    {"temp":15.5,"pressure":1,"yield":53.9},
+    {"temp":15.5,"pressure":1.8,"yield":61.5},
+    {"temp":15.5,"pressure":2.6,"yield":67.2},
+    {"temp":15.5,"pressure":3.4,"yield":70.9},
+    {"temp":15.5,"pressure":4.2,"yield":72.8},
+    {"temp":15.5,"pressure":5,"yield":72.7},
+    {"temp":15.5,"pressure":5.8,"yield":70.7},
+    {"temp":15.5,"pressure":6.6,"yield":66.8},
+    {"temp":15.5,"pressure":7.4,"yield":60.9},
+    {"temp":15.5,"pressure":8.2,"yield":53.2},
+    {"temp":15.5,"pressure":9,"yield":43.5},
+    {"temp":17,"pressure":1,"yield":56.5},
+    {"temp":17,"pressure":1.8,"yield":64.3},
+    {"temp":17,"pressure":2.6,"yield":70.3},
+    {"temp":17,"pressure":3.4,"yield":74.3},
+    {"temp":17,"pressure":4.2,"yield":76.3},
+    {"temp":17,"pressure":5,"yield":76.5},
+    {"temp":17,"pressure":5.8,"yield":74.7},
+    {"temp":17,"pressure":6.6,"yield":71.1},
+    {"temp":17,"pressure":7.4,"yield":65.5},
+    {"temp":17,"pressure":8.2,"yield":57.9},
+    {"temp":17,"pressure":9,"yield":48.5},
+    {"temp":18.5,"pressure":1,"yield":58.1},
+    {"temp":18.5,"pressure":1.8,"yield":66.2},
+    {"temp":18.5,"pressure":2.6,"yield":72.3},
+    {"temp":18.5,"pressure":3.4,"yield":76.6},
+    {"temp":18.5,"pressure":4.2,"yield":78.9},
+    {"temp":18.5,"pressure":5,"yield":79.3},
+    {"temp":18.5,"pressure":5.8,"yield":77.8}
+  ]
+}
 ```
 
 ## `choropleth` — Choropleth map
@@ -2193,42 +1986,31 @@ Colours each region of a map by a number; raise regions by the value for a 3D vi
   "type": "choropleth",
   "title": "Rainfall across the Example Islands",
   "subtitle": "Annual total, mm (invented data on invented islands)",
-  "geo": {
-    "type": "FeatureCollection",
-    "features": [
-      {
-        "type": "Feature",
-        "id": "Alba",
-        "properties": {
-          "name": "Alba"
-        },
-        "geometry": {
-          "type": "Polygon",
-          "coordinates": [
-            [
-              [
-                1.663,
-                -0.96
-              ],
-              [
-                1.663,
-                0.96
-              ],
-              [
-                0,
-                1.92
-              ],
-              [
-                -1.663,
-                0.96
-              ],
-              [
-                -1.663,
-                -0.96
-              ],
-              [
-                0,
-                -1.92
+  "geo": {"type":"FeatureCollection","features":[{"type":"Feature","id":"Alba","properties":{"name":"Alba"},"geometry":{"type":"Polygon","coordinates":[[[1.663,-0.96],[1.663,0.96],[0,1.92],[-1.663,0.96],[-1.663,-0.96],[0,-1.92],[1.663,-0.96]]]}},{"type":"Feature","id":"Brio","properties":{"name":"Brio"},"geometry":{"type":"Polygon","coordinates":[[[5.127,-0.96],[5.127,0.96],[3.464,1.92],[1.801,0.96],[1.801,-0.96],[3.464,-1.92],[5.127,-0.96]]]}},{"type":"Feature","id":"Cora","properties":{"name":"Cora"},"geometry":{"type":"Polygon","coordinates":[[[-1.801,-0.96],[-1.801,0.96],[-3.464,1.92],[-5.127,0.96],[-5.127,-0.96],[-3.464,-1.92],[-1.801,-0.96]]]}},{"type":"Feature","id":"Dune","properties":{"name":"Dune"},"geometry":{"type":"Polygon","coordinates":[[[3.395,2.04],[3.395,3.96],[1.732,4.92],[0.069,3.96],[0.069,2.04],[1.732,1.08],[3.395,2.04]]]}},{"type":"Feature","id":"Echo","properties":{"name":"Echo"},"geometry":{"type":"Polygon","coordinates":[[[-0.069,-3.96],[-0.069,-2.04],[-1.732,-1.08],[-3.395,-2.04],[-3.395,-3.96],[-1.732,-4.92],[-0.069,-3.96]]]}},{"type":"Feature","id":"Fern","properties":{"name":"Fern"},"geometry":{"type":"Polygon","coordinates":[[[3.395,-3.96],[3.395,-2.04],[1.732,-1.08],[0.069,-2.04],[0.069,-3.96],[1.732,-4.92],[3.395,-3.96]]]}},{"type":"Feature","id":"Gale","properties":{"name":"Gale"},"geometry":{"type":"Polygon","coordinates":[[[-0.069,2.04],[-0.069,3.96],[-1.732,4.92],[-3.395,3.96],[-3.395,2.04],[-1.732,1.08],[-0.069,2.04]]]}},{"type":"Feature","id":"Haze","properties":{"name":"Haze"},"geometry":{"type":"Polygon","coordinates":[[[8.591,-0.96],[8.591,0.96],[6.928,1.92],[5.265,0.96],[5.265,-0.96],[6.928,-1.92],[8.591,-0.96]]]}},{"type":"Feature","id":"Iris","properties":{"name":"Iris"},"geometry":{"type":"Polygon","coordinates":[[[-5.265,-0.96],[-5.265,0.96],[-6.928,1.92],[-8.591,0.96],[-8.591,-0.96],[-6.928,-1.92],[-5.265,-0.96]]]}},{"type":"Feature","id":"Jade","properties":{"name":"Jade"},"geometry":{"type":"Polygon","coordinates":[[[5.127,5.04],[5.127,6.96],[3.464,7.92],[1.801,6.96],[1.801,5.04],[3.464,4.08],[5.127,5.04]]]}},{"type":"Feature","id":"Kite","properties":{"name":"Kite"},"geometry":{"type":"Polygon","coordinates":[[[-1.801,-6.96],[-1.801,-5.04],[-3.464,-4.08],[-5.127,-5.04],[-5.127,-6.96],[-3.464,-7.92],[-1.801,-6.96]]]}},{"type":"Feature","id":"Lumen","properties":{"name":"Lumen"},"geometry":{"type":"Polygon","coordinates":[[[6.859,-3.96],[6.859,-2.04],[5.196,-1.08],[3.533,-2.04],[3.533,-3.96],[5.196,-4.92],[6.859,-3.96]]]}},{"type":"Feature","id":"Mira","properties":{"name":"Mira"},"geometry":{"type":"Polygon","coordinates":[[[-3.533,2.04],[-3.533,3.96],[-5.196,4.92],[-6.859,3.96],[-6.859,2.04],[-5.196,1.08],[-3.533,2.04]]]}},{"type":"Feature","id":"Nova","properties":{"name":"Nova"},"geometry":{"type":"Polygon","coordinates":[[[6.859,2.04],[6.859,3.96],[5.196,4.92],[3.533,3.96],[3.533,2.04],[5.196,1.08],[6.859,2.04]]]}},{"type":"Feature","id":"Opal","properties":{"name":"Opal"},"geometry":{"type":"Polygon","coordinates":[[[-3.533,-3.96],[-3.533,-2.04],[-5.196,-1.08],[-6.859,-2.04],[-6.859,-3.96],[-5.196,-4.92],[-3.533,-3.96]]]}},{"type":"Feature","id":"Pike","properties":{"name":"Pike"},"geometry":{"type":"Polygon","coordinates":[[[5.127,-6.96],[5.127,-5.04],[3.464,-4.08],[1.801,-5.04],[1.801,-6.96],[3.464,-7.92],[5.127,-6.96]]]}},{"type":"Feature","id":"Quill","properties":{"name":"Quill"},"geometry":{"type":"Polygon","coordinates":[[[-1.801,5.04],[-1.801,6.96],[-3.464,7.92],[-5.127,6.96],[-5.127,5.04],[-3.464,4.08],[-1.801,5.04]]]}},{"type":"Feature","id":"Reed","properties":{"name":"Reed"},"geometry":{"type":"Polygon","coordinates":[[[1.663,-6.96],[1.663,-5.04],[0,-4.08],[-1.663,-5.04],[-1.663,-6.96],[0,-7.92],[1.663,-6.96]]]}},{"type":"Feature","id":"Sol","properties":{"name":"Sol"},"geometry":{"type":"Polygon","coordinates":[[[1.663,5.04],[1.663,6.96],[0,7.92],[-1.663,6.96],[-1.663,5.04],[0,4.08],[1.663,5.04]]]}}]},
+  "region": "island",
+  "value": "rain",
+  "format": "integer",
+  "data": [
+    {"island":"Alba","rain":600},
+    {"island":"Brio","rain":977},
+    {"island":"Cora","rain":1354},
+    {"island":"Dune","rain":1731},
+    {"island":"Echo","rain":608},
+    {"island":"Fern","rain":985},
+    {"island":"Gale","rain":1362},
+    {"island":"Haze","rain":1739},
+    {"island":"Iris","rain":616},
+    {"island":"Jade","rain":993},
+    {"island":"Kite","rain":1370},
+    {"island":"Lumen","rain":1747},
+    {"island":"Mira","rain":624},
+    {"island":"Nova","rain":1001},
+    {"island":"Opal","rain":1378},
+    {"island":"Pike","rain":1755},
+    {"island":"Quill","rain":632},
+    {"island":"Reed","rain":1009}
+  ]
+}
 ```
 
 ## `bubble-map` — Bubble map
@@ -2271,42 +2053,21 @@ Places a circle per row on a map by longitude/latitude (or region), sized by a n
   "type": "bubble-map",
   "title": "Harbour traffic, Example Islands",
   "subtitle": "Ships per week (invented)",
-  "geo": {
-    "type": "FeatureCollection",
-    "features": [
-      {
-        "type": "Feature",
-        "id": "Alba",
-        "properties": {
-          "name": "Alba"
-        },
-        "geometry": {
-          "type": "Polygon",
-          "coordinates": [
-            [
-              [
-                1.663,
-                -0.96
-              ],
-              [
-                1.663,
-                0.96
-              ],
-              [
-                0,
-                1.92
-              ],
-              [
-                -1.663,
-                0.96
-              ],
-              [
-                -1.663,
-                -0.96
-              ],
-              [
-                0,
-                -1.92
+  "geo": {"type":"FeatureCollection","features":[{"type":"Feature","id":"Alba","properties":{"name":"Alba"},"geometry":{"type":"Polygon","coordinates":[[[1.663,-0.96],[1.663,0.96],[0,1.92],[-1.663,0.96],[-1.663,-0.96],[0,-1.92],[1.663,-0.96]]]}},{"type":"Feature","id":"Brio","properties":{"name":"Brio"},"geometry":{"type":"Polygon","coordinates":[[[5.127,-0.96],[5.127,0.96],[3.464,1.92],[1.801,0.96],[1.801,-0.96],[3.464,-1.92],[5.127,-0.96]]]}},{"type":"Feature","id":"Cora","properties":{"name":"Cora"},"geometry":{"type":"Polygon","coordinates":[[[-1.801,-0.96],[-1.801,0.96],[-3.464,1.92],[-5.127,0.96],[-5.127,-0.96],[-3.464,-1.92],[-1.801,-0.96]]]}},{"type":"Feature","id":"Dune","properties":{"name":"Dune"},"geometry":{"type":"Polygon","coordinates":[[[3.395,2.04],[3.395,3.96],[1.732,4.92],[0.069,3.96],[0.069,2.04],[1.732,1.08],[3.395,2.04]]]}},{"type":"Feature","id":"Echo","properties":{"name":"Echo"},"geometry":{"type":"Polygon","coordinates":[[[-0.069,-3.96],[-0.069,-2.04],[-1.732,-1.08],[-3.395,-2.04],[-3.395,-3.96],[-1.732,-4.92],[-0.069,-3.96]]]}},{"type":"Feature","id":"Fern","properties":{"name":"Fern"},"geometry":{"type":"Polygon","coordinates":[[[3.395,-3.96],[3.395,-2.04],[1.732,-1.08],[0.069,-2.04],[0.069,-3.96],[1.732,-4.92],[3.395,-3.96]]]}},{"type":"Feature","id":"Gale","properties":{"name":"Gale"},"geometry":{"type":"Polygon","coordinates":[[[-0.069,2.04],[-0.069,3.96],[-1.732,4.92],[-3.395,3.96],[-3.395,2.04],[-1.732,1.08],[-0.069,2.04]]]}},{"type":"Feature","id":"Haze","properties":{"name":"Haze"},"geometry":{"type":"Polygon","coordinates":[[[8.591,-0.96],[8.591,0.96],[6.928,1.92],[5.265,0.96],[5.265,-0.96],[6.928,-1.92],[8.591,-0.96]]]}},{"type":"Feature","id":"Iris","properties":{"name":"Iris"},"geometry":{"type":"Polygon","coordinates":[[[-5.265,-0.96],[-5.265,0.96],[-6.928,1.92],[-8.591,0.96],[-8.591,-0.96],[-6.928,-1.92],[-5.265,-0.96]]]}},{"type":"Feature","id":"Jade","properties":{"name":"Jade"},"geometry":{"type":"Polygon","coordinates":[[[5.127,5.04],[5.127,6.96],[3.464,7.92],[1.801,6.96],[1.801,5.04],[3.464,4.08],[5.127,5.04]]]}},{"type":"Feature","id":"Kite","properties":{"name":"Kite"},"geometry":{"type":"Polygon","coordinates":[[[-1.801,-6.96],[-1.801,-5.04],[-3.464,-4.08],[-5.127,-5.04],[-5.127,-6.96],[-3.464,-7.92],[-1.801,-6.96]]]}},{"type":"Feature","id":"Lumen","properties":{"name":"Lumen"},"geometry":{"type":"Polygon","coordinates":[[[6.859,-3.96],[6.859,-2.04],[5.196,-1.08],[3.533,-2.04],[3.533,-3.96],[5.196,-4.92],[6.859,-3.96]]]}},{"type":"Feature","id":"Mira","properties":{"name":"Mira"},"geometry":{"type":"Polygon","coordinates":[[[-3.533,2.04],[-3.533,3.96],[-5.196,4.92],[-6.859,3.96],[-6.859,2.04],[-5.196,1.08],[-3.533,2.04]]]}},{"type":"Feature","id":"Nova","properties":{"name":"Nova"},"geometry":{"type":"Polygon","coordinates":[[[6.859,2.04],[6.859,3.96],[5.196,4.92],[3.533,3.96],[3.533,2.04],[5.196,1.08],[6.859,2.04]]]}},{"type":"Feature","id":"Opal","properties":{"name":"Opal"},"geometry":{"type":"Polygon","coordinates":[[[-3.533,-3.96],[-3.533,-2.04],[-5.196,-1.08],[-6.859,-2.04],[-6.859,-3.96],[-5.196,-4.92],[-3.533,-3.96]]]}},{"type":"Feature","id":"Pike","properties":{"name":"Pike"},"geometry":{"type":"Polygon","coordinates":[[[5.127,-6.96],[5.127,-5.04],[3.464,-4.08],[1.801,-5.04],[1.801,-6.96],[3.464,-7.92],[5.127,-6.96]]]}},{"type":"Feature","id":"Quill","properties":{"name":"Quill"},"geometry":{"type":"Polygon","coordinates":[[[-1.801,5.04],[-1.801,6.96],[-3.464,7.92],[-5.127,6.96],[-5.127,5.04],[-3.464,4.08],[-1.801,5.04]]]}},{"type":"Feature","id":"Reed","properties":{"name":"Reed"},"geometry":{"type":"Polygon","coordinates":[[[1.663,-6.96],[1.663,-5.04],[0,-4.08],[-1.663,-5.04],[-1.663,-6.96],[0,-7.92],[1.663,-6.96]]]}},{"type":"Feature","id":"Sol","properties":{"name":"Sol"},"geometry":{"type":"Polygon","coordinates":[[[1.663,5.04],[1.663,6.96],[0,7.92],[-1.663,6.96],[-1.663,5.04],[0,4.08],[1.663,5.04]]]}}]},
+  "lat": "lat",
+  "lng": "lng",
+  "size": "ships",
+  "label": "harbour",
+  "series": "kind",
+  "data": [
+    {"harbour":"North Quay","kind":"Cargo","lat":3.4,"lng":1.2,"ships":42},
+    {"harbour":"Sol Bay","kind":"Ferry","lat":-2.1,"lng":-3.3,"ships":18},
+    {"harbour":"East Pier","kind":"Cargo","lat":0.4,"lng":6.1,"ships":65},
+    {"harbour":"Reed Cove","kind":"Fishing","lat":-4.8,"lng":2.6,"ships":9},
+    {"harbour":"West Point","kind":"Ferry","lat":1.1,"lng":-6.4,"ships":27},
+    {"harbour":"Mira Port","kind":"Fishing","lat":5.2,"lng":-2.2,"ships":14}
+  ]
+}
 ```
 
 ## `column-map` — 3D column map
@@ -2359,32 +2120,16 @@ Raises a column per row from its place on a globe or a tilted map, height by a n
     "lat": 15
   },
   "data": [
-    {
-      "station": "A1",
-      "network": "Coastal",
-      "lat": 38,
-      "lng": -9,
-      "reading": 42
-    },
-    {
-      "station": "B2",
-      "network": "Coastal",
-      "lat": -34,
-      "lng": 18,
-      "reading": 77
-    },
-    {
-      "station": "C3",
-      "network": "Inland",
-      "lat": 9,
-      "lng": 38,
-      "reading": 55
-    },
-    {
-      "station": "D4",
-      "network": "Inland",
-      "lat": 52,
-      "lng": 13,
+    {"station":"A1","network":"Coastal","lat":38,"lng":-9,"reading":42},
+    {"station":"B2","network":"Coastal","lat":-34,"lng":18,"reading":77},
+    {"station":"C3","network":"Inland","lat":9,"lng":38,"reading":55},
+    {"station":"D4","network":"Inland","lat":52,"lng":13,"reading":31},
+    {"station":"E5","network":"Coastal","lat":25,"lng":55,"reading":90},
+    {"station":"F6","network":"Inland","lat":15,"lng":-17,"reading":23},
+    {"station":"G7","network":"Coastal","lat":60,"lng":25,"reading":18},
+    {"station":"H8","network":"Inland","lat":-1,"lng":37,"reading":64}
+  ]
+}
 ```
 
 ## `flow-map` — Flow map
@@ -2441,29 +2186,12 @@ Draws an arc from origin to destination per row, width by a number, on a globe o
     "lat": 20
   },
   "data": [
-    {
-      "origin": "Depot A",
-      "dest": "Depot C",
-      "olat": 38,
-      "olng": -9,
-      "dlat": 25,
-      "dlng": 55,
-      "boxes": 1200
-    },
-    {
-      "origin": "Depot B",
-      "dest": "Depot C",
-      "olat": -34,
-      "olng": 18,
-      "dlat": 25,
-      "dlng": 55,
-      "boxes": 640
-    },
-    {
-      "origin": "Depot C",
-      "dest": "Depot D",
-      "olat": 25,
-      "olng": 55,
-      "dlat": 1.3,
+    {"origin":"Depot A","dest":"Depot C","olat":38,"olng":-9,"dlat":25,"dlng":55,"boxes":1200},
+    {"origin":"Depot B","dest":"Depot C","olat":-34,"olng":18,"dlat":25,"dlng":55,"boxes":640},
+    {"origin":"Depot C","dest":"Depot D","olat":25,"olng":55,"dlat":1.3,"dlng":104,"boxes":980},
+    {"origin":"Depot A","dest":"Depot E","olat":38,"olng":-9,"dlat":52,"dlng":13,"boxes":310},
+    {"origin":"Depot E","dest":"Depot D","olat":52,"olng":13,"dlat":1.3,"dlng":104,"boxes":450}
+  ]
+}
 ```
 
