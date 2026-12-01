@@ -161,5 +161,5 @@ describe('a chart at the row limit draws instead of overflowing the stack or sta
     }
     // Quadratic code took half a minute here; linear code takes about a second. The bound is loose for a slow runner.
     expect(performance.now() - t0).toBeLessThan(20_000)
-  })
+  }, 60_000)
 })
