@@ -15,12 +15,13 @@ function App(): JSX.Element {
   const spec = useMemo(() => ({ type, title: 'Revenue vs cost', subtitle: 'USD thousands', x: 'month', y: ['revenue', 'cost'], data: rows }), [type])
   return (
     <main>
+      <h1 style={{ margin: "0 0 12px", fontSize: 20 }}>Super Plot in React</h1>
       <div className="row">
         {(['bar', 'line', 'area'] as const).map(t => <button key={t} aria-pressed={type === t} onClick={() => setType(t)}>{t}</button>)}
         <button aria-pressed={dark} onClick={() => setDark(d => !d)}>dark</button>
       </div>
       <div className="card"><SuperPlot spec={spec} theme={dark ? 'dark' : 'light'} onSelect={setPicked} style={{ height: '100%' }} /></div>
-      <h3>Last clicked mark</h3>
+      <h2 style={{ margin: "16px 0 8px", fontSize: 16 }}>Last clicked mark</h2>
       <pre>{picked ? JSON.stringify(picked.datum, null, 2) : 'Click a bar or point.'}</pre>
     </main>
   )

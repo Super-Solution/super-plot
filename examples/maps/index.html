@@ -21,8 +21,8 @@ p { color: var(--muted); margin: 6px 0 0; max-width: 760px; }
 .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 #plot { height: 560px; }
 .import { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; margin-top: 12px; }
-.import label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
-.import input, .import select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+.import label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); min-width: 0; }
+.import input, .import select { min-width: 0; width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
 #issues { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
 #issues li.error { color: #b3261e; }
 .hint { font-size: 13px; }
