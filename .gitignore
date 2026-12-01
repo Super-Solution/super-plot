@@ -7,3 +7,8 @@ examples/dist
 __pycache__/
 *.pyc
 *.egg-info/
+
+# Local environment files hold keys: never commit them.
+.env
+.env.local
+.env.*.local
