@@ -2,6 +2,12 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
+## Unreleased
+
+### Fixed
+
+- **The chat card checks the plot inside it** (`@supersolutions/super-plot-chat-plugin`). `visualize` told a model `ok: true` for a card whose plot could not be drawn (a mistyped `type`, no rows, a column that does not exist) while the reader saw a red error box and the model wrote "the chart is above". The card kind now runs `validatePlot` and answers `ok: false` with the plot's own sentences, paths and "Did you mean", so the model corrects the spec in the same turn.
+
 ## 0.8.2
 
 Found by running axe-core over every chart type (light and dark, 360 and 900 px wide). It reported 208 violations; it now reports none.
