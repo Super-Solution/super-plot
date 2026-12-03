@@ -2,6 +2,12 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
+## Unreleased
+
+### Added
+
+- **`fade`** (`@supersolutions/super-plot-core`, line and area charts): a wash under each line that is strongest at the line and fades to nothing at the foot, the look of a price or a balance. It is a vertical gradient of the series colour (SVG `linearGradient`, canvas `createLinearGradient`; a canvas context without one draws a flat wash). Under a line it fills to the bottom of the plot, not to zero, so a line that stays far from zero keeps its true axis. On an area chart it replaces the flat tint; on a stacked area it is ignored with a `fade_ignored_stacked` warning, since stacked layers must stay flat to be told apart. Gallery spec `line-fade`. The gradient code (SVG and canvas) adds about 0.4 to 0.9 KB gzip to every bundle that renders SVG, so their size budgets rise by 0.5 to 1.3 KB (core full 139, web full 167.9, chat plugin 178.9).
+
 ## 0.8.2
 
 Found by running axe-core over every chart type (light and dark, 360 and 900 px wide). It reported 208 violations; it now reports none.

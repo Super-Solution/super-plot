@@ -55,7 +55,12 @@ export function renderSvg(scene: Scene, options: SvgOptions = {}): string {
     const body = (t.lines ? `<path d="${t.lines}" stroke="${ink}" stroke-width="${t.width ?? 1}" fill="none"/>` : '') + (t.dots ?? []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${t.r ?? 1}" fill="${ink}"/>`).join('')
     return `<pattern id="${escapeXml(id)}-p${p}" width="${PATTERN_SIZE}" height="${PATTERN_SIZE}" patternUnits="userSpaceOnUse">${body}</pattern>`
   })
-  const defsBody = clipIds.map(k => `<clipPath id="${escapeXml(clipRef.get(k)!)}"><path d="${escapeXml(scene.clips![k])}"/></clipPath>`).join('') + patterns.join('')
+  // A fade (a wash under a line) is a vertical gradient from the fill colour at the mark's opacity to nothing; one per distinct look.
+  const fades = new Map<string, { key: string; fill: string; opacity: number; y0: number; y1: number }>()
+  for (const m of scene.marks) if (m.type === 'path' && m.fade && m.fill !== undefined) { const key = `${m.fill}|${m.opacity ?? 1}|${n(m.fade.y0)}|${n(m.fade.y1)}`; if (!fades.has(key)) fades.set(key, { key, fill: m.fill, opacity: m.opacity ?? 1, y0: m.fade.y0, y1: m.fade.y1 }) }
+  const fadeId = new Map([...fades.keys()].map((k, i) => [k, `${id}-f${i}`]))
+  const gradients = [...fades.values()].map(f => `<linearGradient id="${escapeXml(fadeId.get(f.key)!)}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(f.y0)}" x2="0" y2="${n(f.y1)}"><stop offset="0" stop-color="${escapeXml(rv(f.fill))}" stop-opacity="${n(f.opacity)}"/><stop offset="1" stop-color="${escapeXml(rv(f.fill))}" stop-opacity="0"/></linearGradient>`)
+  const defsBody = clipIds.map(k => `<clipPath id="${escapeXml(clipRef.get(k)!)}"><path d="${escapeXml(scene.clips![k])}"/></clipPath>`).join('') + patterns.join('') + gradients.join('')
   const defs = defsBody ? `<defs>${defsBody}</defs>` : ''
   const body: string[] = []
   // A 3D chart steps through its data in x order (scene.view3d.order), not in drawing order: the binding moves focus.
@@ -63,7 +68,8 @@ export function renderSvg(scene: Scene, options: SvgOptions = {}): string {
   scene.marks.forEach((m, i) => {
     if (m.role === 'hit' && !interactive) return
     const clip = m.clip !== undefined && clipRef.has(m.clip) ? ` clip-path="url(#${escapeXml(clipRef.get(m.clip)!)})"` : ''
-    body.push(renderMark(m, i, interactive, rv, clip, managed))
+    const faded = m.type === 'path' && m.fade && m.fill !== undefined ? fadeId.get(`${m.fill}|${m.opacity ?? 1}|${n(m.fade.y0)}|${n(m.fade.y1)}`) : undefined
+    body.push(renderMark(faded !== undefined ? { ...m, fill: `url(#${faded})`, opacity: undefined } as Mark : m, i, interactive, s => (s.startsWith('url(') ? s : rv(s)), clip, managed))
     if (m.pattern !== undefined && (m.type === 'rect' || m.type === 'path')) {
       // The texture is a second shape on top: no events, no focus, and it grows with the mark's entrance.
       const over = { ...m, fill: `url(#${id}-p${m.pattern})`, stroke: undefined, strokeWidth: undefined, opacity: (m.opacity ?? 1) * PATTERN_OPACITY } as Mark

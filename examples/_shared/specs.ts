@@ -105,6 +105,13 @@ export const gallery: { id: string; note: string; spec: Record<string, unknown> 
     }
   },
   {
+    id: 'line-fade', note: 'fade: a wash under the line, strongest at the line and gone at the foot; nothing is filled to zero, so the axis keeps its real range',
+    spec: {
+      type: 'line', title: 'Account balance', subtitle: 'Thousands, last 8 weeks (invented figures)', x: 'week', y: 'balance', fade: true, format: 'compact', yLabel: 'Balance',
+      data: [['2026-09-07', 412], ['2026-09-14', 418], ['2026-09-21', 409], ['2026-09-28', 431], ['2026-10-05', 447], ['2026-10-12', 441], ['2026-10-19', 462], ['2026-10-26', 475]].map(([week, balance]) => ({ week, balance }))
+    }
+  },
+  {
     id: 'line-widths', note: 'widths: the total is drawn heavier than the series it is made of',
     spec: {
       type: 'line', title: 'Orders by channel and in total', subtitle: 'Monthly, thousands (invented figures)', x: 'month', y: ['total', 'web', 'store'], format: 'compact', yLabel: 'Orders', widths: { total: 3.5, web: 1.25, store: 1.25 },
