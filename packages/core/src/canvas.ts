@@ -30,6 +30,8 @@ export interface Canvas2D {
   translate(x: number, y: number): void
   rotate(a: number): void
   setLineDash(d: number[]): void
+  /** Needed for a `fade` (a wash under a line); without it the wash is drawn flat. */
+  createLinearGradient?(x0: number, y0: number, x1: number, y1: number): { addColorStop(offset: number, color: string): void }
   globalAlpha: number
   fillStyle: unknown
   strokeStyle: unknown
@@ -124,6 +126,30 @@ function roundedRect(ctx: Canvas2D, x: number, y: number, w: number, h: number, 
   ctx.lineTo(x, y + tl)
   if (tl) ctx.arcTo(x, y, x + tl, y, tl)
   ctx.closePath()
+}
+
+/** `colour` as `rgba(r, g, b, a)`, for the colours a canvas gets after `var()` is resolved (hex, rgb, rgba); undefined for any other. */
+export function withAlpha(colour: string, a: number): string | undefined {
+  const c = colour.trim()
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c)
+  if (hex) {
+    const h = hex[1].length === 3 ? [...hex[1]].map(x => x + x).join('') : hex[1]
+    return `rgba(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}, ${a})`
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(c)
+  return rgb ? `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${a})` : undefined
+}
+
+/** The vertical gradient of a `fade`: the colour at `opacity` on `y0`, none on `y1`. Undefined when the context or the colour cannot make one. */
+function fadeStyle(ctx: Canvas2D, colour: string, opacity: number, fade: { y0: number; y1: number }): unknown {
+  if (!ctx.createLinearGradient) return undefined
+  const top = withAlpha(colour, opacity)
+  const foot = withAlpha(colour, 0)
+  if (!top || !foot) return undefined
+  const g = ctx.createLinearGradient(0, fade.y0, 0, fade.y1)
+  g.addColorStop(0, top)
+  g.addColorStop(1, foot)
+  return g
 }
 
 const sameStyle = (a: Extract<Mark, { type: 'circle' }>, b: Extract<Mark, { type: 'circle' }>): boolean =>
@@ -222,9 +248,12 @@ export function drawScene(ctx: Canvas2D, scene: Scene, o: DrawOptions = {}): voi
         const fill = paintOf(m.fill, rv)
         const stroke = paintOf(m.stroke, rv)
         if (fill) {
-          ctx.fillStyle = fill
+          const fade = m.fade ? fadeStyle(ctx, fill, m.opacity ?? 1, m.fade) : undefined
+          ctx.fillStyle = fade ?? fill
+          if (fade) ctx.globalAlpha = 1
           if (m.rule) ctx.fill(p, m.rule)
           else ctx.fill(p)
+          if (fade) ctx.globalAlpha = m.opacity ?? 1
           const pat = m.pattern !== undefined ? o.pattern?.(m.pattern) : undefined
           if (pat) {
             ctx.globalAlpha = (m.opacity ?? 1) * PATTERN_OPACITY

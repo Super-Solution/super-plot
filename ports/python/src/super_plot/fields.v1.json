@@ -1413,6 +1413,11 @@
           "desc": "Series name to line style: `solid` (the default), `dashed`, `dotted` or `dashdot`, e.g. {\"Forecast\":\"dashed\"}. Use it to tell a projection, a target or a comparison from the measured series; the legend swatch shows the style, so it does not rely on colour alone."
         },
         {
+          "name": "fade",
+          "kind": "boolean",
+          "desc": "Default false. Under each line, a soft wash of its colour that is strongest at the line and fades to nothing at the bottom of the plot: the look of a price or an account balance. Draws no area to zero, so a line that stays far from zero is not misread as a quantity. Use it with one or two series; with more the washes overlap."
+        },
+        {
           "name": "points",
           "kind": "boolean",
           "desc": "Force markers on (`true`) or off (`false`). Default: markers when there are few points, otherwise only the last point."
@@ -1730,6 +1735,11 @@
           "kind": "column",
           "role": "number",
           "desc": "Numeric column with the upper end of the interval on y; see `yLower`."
+        },
+        {
+          "name": "fade",
+          "kind": "boolean",
+          "desc": "Default false. Fill each area with a wash that is strongest at the line and fades to nothing at the baseline, instead of a flat tint. Ignored on a stacked area (`stack` other than `none`), whose layers must stay flat to be told apart."
         },
         {
           "name": "stack",

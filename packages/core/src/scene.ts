@@ -56,7 +56,7 @@ export interface MarkBase {
 }
 
 export interface RectMark extends MarkBase { type: 'rect'; x: number; y: number; w: number; h: number; r?: number | [number, number, number, number]; fill?: string; stroke?: string; strokeWidth?: number }
-export interface PathMark extends MarkBase { type: 'path'; d: string; fill?: string; stroke?: string; strokeWidth?: number; dash?: string; /** Fill rule; `evenodd` cuts holes from region outlines. */ rule?: 'evenodd' }
+export interface PathMark extends MarkBase { type: 'path'; d: string; fill?: string; stroke?: string; strokeWidth?: number; dash?: string; /** Fill rule; `evenodd` cuts holes from region outlines. */ rule?: 'evenodd'; /** A vertical fade: the fill colour at `opacity` on row `y0`, none at row `y1` (a wash under a line). */ fade?: { y0: number; y1: number } }
 export interface CircleMark extends MarkBase { type: 'circle'; cx: number; cy: number; r: number; fill?: string; stroke?: string; strokeWidth?: number }
 export interface LineMark extends MarkBase { type: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; strokeWidth?: number; dash?: string }
 export interface TextMark extends MarkBase {

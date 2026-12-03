@@ -30,6 +30,9 @@ function xValues(kind: XKind, raw: unknown[], logX = false): (number | string)[]
 /** Shaded intervals behind lines: only with one `y` column, and not on stacked areas (validation warns). */
 const hasBand = (s: Record<string, any>): boolean => !!s.yLower && !!s.yUpper && !(Array.isArray(s.y) && s.y.length > 1) && (s.stack ?? 'none') === 'none'
 
+/** The opacity of a `fade` at the line, where it is strongest. */
+const FADE_OPACITY = 0.3
+
 function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCtx['makeSeries']> } {
   const s = c.spec
   const obs = observations(s.data, s.x, s.y, s.series)
@@ -336,9 +339,15 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
     const pr = split(pts, k)
     for (const run of pr) {
       const top: Pt[] = decimate(run.map(p => [p.px, p.y as number] as Pt), plot.w)
+      // `fade`: the colour is strongest at the line and gone at the foot (the baseline of an area, the plot's bottom edge under a line).
+      const fadeTo = s.fade === true && stack === 'none' && !band
+      if (fadeTo && !area) {
+        const foot: Pt[] = top.map(([x]) => [x, plot.y + plot.h] as Pt)
+        marks.push({ type: 'path', role: 'data', series: k, d: areaPath(top, foot, curve), fill: color, opacity: FADE_OPACITY, fade: { y0: Math.min(...top.map(p => p[1])), y1: plot.y + plot.h }, anim: 'fade', rows: all, ...(clipTo ? { clip: clipTo } : {}) })
+      }
       if (area) {
         const bottom: Pt[] = decimate(run.map(p => [p.px, stack !== 'none' ? p.y0! : ks.at(Math.max(ks.domain[0], Math.min(0, ks.domain[1])))] as Pt), plot.w)
-        marks.push({ type: 'path', role: 'data', series: k, d: areaPath(top, bottom, curve), fill: color, opacity: 0.16, anim: 'fade', rows: all, ...(clipTo ? { clip: clipTo } : {}) })
+        marks.push({ type: 'path', role: 'data', series: k, d: areaPath(top, bottom, curve), fill: color, opacity: fadeTo ? FADE_OPACITY : 0.16, ...(fadeTo ? { fade: { y0: Math.min(...top.map(p => p[1])), y1: bottom[0]?.[1] ?? plot.y + plot.h } } : {}), anim: 'fade', rows: all, ...(clipTo ? { clip: clipTo } : {}) })
         // A stream graph's lowest layer floats too: outline its lower edge as well, or the shape reads lopsided.
         if (stack === 'center' && k === draw[0]) marks.push({ type: 'path', role: 'data', series: k, d: curvePath(bottom, curve), stroke: color, strokeWidth: c.theme.lineWidth, anim: 'draw', rows: all, ...(clipTo ? { clip: clipTo } : {}) })
       }
@@ -466,6 +475,7 @@ const seriesCheck = (area: boolean): NonNullable<ChartDef['check']> => (spec, ct
     left,
     refused: area && stacked ? 'a stacked area adds its series together, and a series on another scale cannot be part of that sum.' : !area && spec.yScale === 'log' ? 'the left axis is logarithmic; a log and a linear axis on one plot cannot be compared at all.' : undefined
   })
+  if (area && stacked && spec.fade === true) ctx.issues.push({ severity: 'warning', code: 'fade_ignored_stacked', path: 'fade', message: 'A stacked area keeps flat fills so its layers can be told apart; fade is ignored.', hint: 'Set stack to "none" to fade the areas, or drop fade.' })
   if (!area) breakCheck(spec, ctx, { values: lineValues(spec), bars: false, refused: spec.yReverse ? 'the left axis is drawn upside down; a cut in it would be read the wrong way round.' : spec.yScale === 'log' ? 'a log axis already compresses large values; cutting a span out of it as well would hide by how much.' : rightCols(spec).length ? 'with a right axis, a break on the left one would make the two scales even harder to compare.' : undefined })
   if (multi && spec.series) {
     ctx.issues.push({ severity: 'warning', code: 'series_ignored', path: 'series', message: '`series` is ignored when `y` lists several columns.' })
@@ -513,6 +523,7 @@ export const line: ChartDef = {
   fields: {
     ...SERIES_FIELDS,
     dashes: { kind: 'dashes', desc: 'Series name to line style: `solid` (the default), `dashed`, `dotted` or `dashdot`, e.g. {"Forecast":"dashed"}. Use it to tell a projection, a target or a comparison from the measured series; the legend swatch shows the style, so it does not rely on colour alone.' },
+    fade: { kind: 'boolean', desc: 'Default false. Under each line, a soft wash of its colour that is strongest at the line and fades to nothing at the bottom of the plot: the look of a price or an account balance. Draws no area to zero, so a line that stays far from zero is not misread as a quantity. Use it with one or two series; with more the washes overlap.' },
     points: { kind: 'boolean', desc: 'Force markers on (`true`) or off (`false`). Default: markers when there are few points, otherwise only the last point.' },
     yReverse: { kind: 'boolean', desc: 'Default false. Draw the left value axis upside down, larger values lower: for a measure where less is better (a rank, a latency, a price paid). The tick labels still read top to bottom, smallest first; say so in the axis title.' },
     rightReverse: { kind: 'boolean', desc: 'Default false. Draw the right value axis upside down, like `yReverse`. Needs `yRight`.' },
@@ -553,6 +564,7 @@ export const areaChart: ChartDef = {
   ref: { x: ['x'], y: ['y'], extra: ['yRight'], series: 'series' },
   fields: {
     ...SERIES_FIELDS,
+    fade: { kind: 'boolean', desc: 'Default false. Fill each area with a wash that is strongest at the line and fades to nothing at the baseline, instead of a flat tint. Ignored on a stacked area (`stack` other than `none`), whose layers must stay flat to be told apart.' },
     stack: { kind: 'enum', values: ['none', 'stack', 'normalize', 'center'], default: 'none', desc: '`stack` adds series on top of each other; `normalize` shows each series as a share of 100%; `center` is a stream graph: the stack is centred on a middle line (each x starts at minus half its total), so the outline shows how the total and its parts flow over time. A centred stack has no zero, so its value axis shows no ticks; the tooltip gives every value and the total.' },
     yScale: zeroBaselineScale('An area')
   },
