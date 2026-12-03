@@ -1122,6 +1122,10 @@
           "type": "boolean",
           "description": "Default false. Under each line, a soft wash of its colour that is strongest at the line and fades to nothing at the bottom of the plot: the look of a price or an account balance. Draws no area to zero, so a line that stays far from zero is not misread as a quantity. Use it with one or two series; with more the washes overlap."
         },
+        "endLabel": {
+          "type": "boolean",
+          "description": "Default false. A small tag in the line's colour at the right end of each line with its last value, formatted like the axis, as on a price chart. Room for it is kept right of the plot, and tags of close lines are moved apart. Ignored with a right axis (`yRight`)."
+        },
         "points": {
           "type": "boolean",
           "description": "Force markers on (`true`) or off (`false`). Default: markers when there are few points, otherwise only the last point."

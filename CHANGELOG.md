@@ -2,6 +2,12 @@
 
 All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
 
+## 0.8.4
+
+### Added
+
+- **`endLabel`** (`@supersolutions/super-plot-core`, line charts): a small tag in each line's colour at its right end with the last value, formatted like the axis, as on a price chart. Room for the widest tag is kept right of the plot (the plot gets narrower by that much), and tags of lines that end close together are moved apart so they do not overprint. It is ignored with an `endlabel_ignored` warning when the chart has a right axis (`yRight`) or is stacked, and draws nothing on a `bare` chart. The code adds about 0.3 KB gzip, so three size budgets rise by 0.3 to 0.4 KB (core base+basic 65.3, with transforms 70.6, web full 168.3).
+
 ## 0.8.3
 
 ### Added

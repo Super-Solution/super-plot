@@ -261,6 +261,12 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
     }
     extras = { right: rightAxis, ink }
   }
+  // `endLabel`: a tag with the last value at the right end of each line, in the line's colour. Room for the widest is kept right of the plot.
+  const endOn = !area && s.endLabel === true && stack === 'none' && !rScale && s.bare !== true
+  const endTags = endOn ? visible.flatMap(k => { for (let i = xs.length - 1; i >= 0; i--) { const v = valueAt(k, xs[i]); if (v !== undefined) return [{ k, v, text: c.format(v) }] } return [] }) : []
+  const tagSize = Math.max(10, c.size - 1)
+  const tagW = endTags.length ? Math.ceil(Math.max(...endTags.map(t => c.measure(t.text, tagSize, 600)))) + 12 : 0
+  if (endTags.length) extras = { ...extras, reserveRight: tagW + 8 }
   const plot = layoutCartesian(c, frame, xAxis, yAxis, extras)
   drawAnnotations(c, plot, xAxis, yAxis)
   // Lines that run past a fixed range are cut at the plot's edge.
@@ -366,6 +372,20 @@ function compileSeries(c: ChartCtx, area: boolean): { series: ReturnType<ChartCt
       const v = val.get(k)?.get(x)
       if (v === undefined || !inBreak(v)) continue
       cut.push({ type: 'circle', role: 'annotation', series: k, cx: px(x), cy: yScale.at(v), r: 4, fill: c.c('background'), stroke: color, strokeWidth: 1.5, anim: 'fade' })
+    }
+  }
+
+  // End labels: a rounded tag per line at the height of its last value, nudged apart so two close lines do not overprint.
+  if (endTags.length) {
+    const tagH = tagSize + 8
+    const wanted = endTags.map(t => ({ ...t, y: Math.max(plot.y + tagH / 2, Math.min(plot.y + plot.h - tagH / 2, yScale.at(t.v))) })).sort((a, b) => a.y - b.y)
+    for (let i = 1; i < wanted.length; i++) wanted[i].y = Math.max(wanted[i].y, wanted[i - 1].y + tagH + 2)
+    const over = wanted.length ? wanted[wanted.length - 1].y + tagH / 2 - (plot.y + plot.h) : 0
+    if (over > 0) for (const w of wanted) w.y -= over
+    for (const t of wanted) {
+      const colour = series[keys.indexOf(t.k)].color
+      cut.push({ type: 'rect', role: 'annotation', series: t.k, x: plot.x + plot.w + 6, y: t.y - tagH / 2, w: tagW, h: tagH, r: 4, fill: colour })
+      cut.push(c.text(plot.x + plot.w + 6 + tagW / 2, t.y, t.text, { role: 'annotation', series: t.k, anchor: 'middle', baseline: 'middle', fill: c.c('background'), size: tagSize, weight: 600 }))
     }
   }
 
@@ -475,6 +495,7 @@ const seriesCheck = (area: boolean): NonNullable<ChartDef['check']> => (spec, ct
     left,
     refused: area && stacked ? 'a stacked area adds its series together, and a series on another scale cannot be part of that sum.' : !area && spec.yScale === 'log' ? 'the left axis is logarithmic; a log and a linear axis on one plot cannot be compared at all.' : undefined
   })
+  if (!area && spec.endLabel === true && (rightCols(spec).length || (spec.stack !== undefined && spec.stack !== 'none'))) ctx.issues.push({ severity: 'warning', code: 'endlabel_ignored', path: 'endLabel', message: 'endLabel needs one value axis on the left and no stacking; it is ignored.', hint: 'Drop yRight to label the line ends, or drop endLabel.' })
   if (area && stacked && spec.fade === true) ctx.issues.push({ severity: 'warning', code: 'fade_ignored_stacked', path: 'fade', message: 'A stacked area keeps flat fills so its layers can be told apart; fade is ignored.', hint: 'Set stack to "none" to fade the areas, or drop fade.' })
   if (!area) breakCheck(spec, ctx, { values: lineValues(spec), bars: false, refused: spec.yReverse ? 'the left axis is drawn upside down; a cut in it would be read the wrong way round.' : spec.yScale === 'log' ? 'a log axis already compresses large values; cutting a span out of it as well would hide by how much.' : rightCols(spec).length ? 'with a right axis, a break on the left one would make the two scales even harder to compare.' : undefined })
   if (multi && spec.series) {
@@ -524,6 +545,7 @@ export const line: ChartDef = {
     ...SERIES_FIELDS,
     dashes: { kind: 'dashes', desc: 'Series name to line style: `solid` (the default), `dashed`, `dotted` or `dashdot`, e.g. {"Forecast":"dashed"}. Use it to tell a projection, a target or a comparison from the measured series; the legend swatch shows the style, so it does not rely on colour alone.' },
     fade: { kind: 'boolean', desc: 'Default false. Under each line, a soft wash of its colour that is strongest at the line and fades to nothing at the bottom of the plot: the look of a price or an account balance. Draws no area to zero, so a line that stays far from zero is not misread as a quantity. Use it with one or two series; with more the washes overlap.' },
+    endLabel: { kind: 'boolean', desc: 'Default false. A small tag in the line\'s colour at the right end of each line with its last value, formatted like the axis, as on a price chart. Room for it is kept right of the plot, and tags of close lines are moved apart. Ignored with a right axis (`yRight`).' },
     points: { kind: 'boolean', desc: 'Force markers on (`true`) or off (`false`). Default: markers when there are few points, otherwise only the last point.' },
     yReverse: { kind: 'boolean', desc: 'Default false. Draw the left value axis upside down, larger values lower: for a measure where less is better (a rank, a latency, a price paid). The tick labels still read top to bottom, smallest first; say so in the axis title.' },
     rightReverse: { kind: 'boolean', desc: 'Default false. Draw the right value axis upside down, like `yReverse`. Needs `yRight`.' },

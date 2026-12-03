@@ -37,6 +37,8 @@ export interface CartesianExtras {
   right?: Axis
   /** Colour of the left (`left`) and right (`right`) axis titles and tick labels, when an axis takes its series' colour. */
   ink?: { left?: string; right?: string }
+  /** Width (px) to keep free right of the plot for something the chart draws there (an `endLabel` tag). */
+  reserveRight?: number
 }
 
 /** A narrow chart (under 420 px) with 1 to 4 labelled annotations numbers them and lists them in a key: room for 4 lines at most. */
@@ -70,7 +72,7 @@ export function layoutCartesian(c: ChartCtx, whole: Rect, x: Axis, y: Axis, extr
   const xTicks0 = x.ticks(provW)
   const lastHalf = x.scale.kind === 'band' ? 0 : c.measure(xTicks0[xTicks0.length - 1]?.label ?? '') / 2
   const rightLabelW = right ? Math.max(0, ...right.ticks(provH).map(t => c.measure(t.label))) : 0
-  const rightPad = Math.max(10, Math.ceil(lastHalf) + 2, right ? labelPad + rightLabelW + (right.title ? size + 8 : 0) + 4 : 0)
+  const rightPad = Math.max(10, Math.ceil(lastHalf) + 2, Math.ceil(extras.reserveRight ?? 0), right ? labelPad + rightLabelW + (right.title ? size + 8 : 0) + 4 : 0)
   const plotW = Math.max(40, area.x + area.w - left - rightPad)
   // The range first: a broken axis thins the tick labels next to its gap by their pixel distance.
   x.scale.range = [left, left + plotW]
