@@ -23,6 +23,7 @@ const cases = {
   'web base+bar+line': [`import { SuperPlot } from '${web}/base'; import { registerChart } from '${core}/base'; import { bar, line } from '${core}/charts'; registerChart(bar); registerChart(line); new SuperPlot(document.body, {})`, 78.2],
   'web base+basic': [`import { SuperPlot } from '${web}/base'; import { registerCharts } from '${core}/base'; import { basicCharts } from '${core}/charts/basic'; registerCharts(basicCharts); new SuperPlot(document.body, {})`, 92.8],
   'web full': [`import { SuperPlot } from '${web}'; new SuperPlot(document.body, {})`, 168.3],
+  'react native': [`import { SuperPlot } from '@supersolutions/super-plot-react-native'; console.log(SuperPlot)`, 150],
   'chat plugin': [`import { createPlotChatPlugin } from '@supersolutions/super-plot-chat-plugin'; console.log(createPlotChatPlugin())`, 178.9]
 }
 
@@ -31,7 +32,8 @@ const measured = {}
 const lazy = new Map()
 for (const [name, [src]] of Object.entries(cases)) {
   // `tsconfigRaw` keeps the checkout's tsconfig `paths` (which point at the sources) out: this is the published dist.
-  const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'js' }, bundle: true, minify: true, write: false, metafile: true, splitting: true, outdir: 'size-out', format: 'esm', platform: 'browser', external: ['earcut'], logLevel: 'error', tsconfigRaw: '{}' })
+  const external = ['earcut', 'react', 'react-native', 'react-native-svg', 'react-native-gesture-handler']
+  const r = await build({ stdin: { contents: src, resolveDir: process.cwd(), loader: 'js' }, bundle: true, minify: true, write: false, metafile: true, splitting: true, outdir: 'size-out', format: 'esm', platform: 'browser', external, logLevel: 'error', tsconfigRaw: '{}' })
   const outs = r.metafile.outputs
   const seen = new Set()
   const visit = k => {

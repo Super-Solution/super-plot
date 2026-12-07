@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Super Plot native example",
+    "slug": "super-plot-native-example",
+    "android": {
+      "package": "io.supersolution.plotnativeexample"
+    },
+    "ios": {
+      "bundleIdentifier": "io.supersolution.plotnativeexample"
+    }
+  }
+}

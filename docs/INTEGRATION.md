@@ -1,5 +1,14 @@
 # Integration
 
+## React Native
+
+The [React Native binding](../packages/bindings/react-native/README.md)
+accepts the same plot spec and draws core scenes with `react-native-svg`.
+Wrap the host in `GestureHandlerRootView`. The binding registers the
+two-dimensional chart groups and supports native touch interaction.
+The package's `./card` entry provides a renderer for the `super.plot` card.
+The [Expo example](../examples/react-native) consumes packed artifacts.
+
 ## Import only what you use
 
 Start from `/base` and register what the page draws. The everyday charts are one group:

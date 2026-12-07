@@ -26,7 +26,8 @@ function run(name, cmd, args, cwd, env = {}) {
 
 const py = join(root, 'ports/python')
 const go = join(root, 'ports/go')
-run('python conformance', 'python3', ['-m', 'unittest', 'discover', '-s', 'tests'], py, { PYTHONPATH: 'src' })
+const python = process.platform === 'win32' ? 'python' : 'python3'
+run('python conformance', python, ['-m', 'unittest', 'discover', '-s', 'tests'], py, { PYTHONPATH: 'src' })
 run('go conformance', 'go', ['test', '-count=1', './...'], go)
 run('go vet', 'go', ['vet', './...'], go)
 
@@ -36,7 +37,7 @@ if (fuzz) {
     for (const seed of [7, 2026, 90210]) {
       const file = join(dir, `cases-${seed}.json`)
       execFileSync('node', [join(root, 'ports/fuzz/generate.mjs'), String(seed), file], { stdio: 'inherit' })
-      run(`python fuzz ${seed}`, 'python3', [join(root, 'ports/fuzz/check.py'), file], py)
+      run(`python fuzz ${seed}`, python, [join(root, 'ports/fuzz/check.py'), file], py)
       run(`go fuzz ${seed}`, 'go', ['run', './cmd/fuzzcheck', file], go)
     }
   } finally { rmSync(dir, { recursive: true, force: true }) }
