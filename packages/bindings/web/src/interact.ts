@@ -152,8 +152,8 @@ export class AxisControl {
   }
 
   setZoom(z: { x?: unknown; y?: unknown } | null, notify = false): void {
-    const x = z ? readRange(z.x) : null, y = z ? readRange(z.y) : null
-    this.view = x || y ? { ...(x ? { x } : {}), ...(y ? { y } : {}) } : null
+    const x = readRange(z?.x), y = readRange(z?.y)
+    this.view = x || y ? { ...(x && { x }), ...(y && { y }) } : null
     this.owner.redraw()
     if (notify) this.zoomSoon(0)
   }
@@ -322,11 +322,11 @@ export class AxisControl {
     }
     const q = g.axes.plot
     if (g.mode === 'brush') {
-      const cx = (v: number): number => Math.min(q.x + q.w, Math.max(q.x, v))
-      const cy = (v: number): number => Math.min(q.y + q.h, Math.max(q.y, v))
       const xy = a.brush === 'xy'
-      const x0 = cx(Math.min(g.x, p.x)), x1 = cx(Math.max(g.x, p.x))
-      const y0 = xy ? cy(Math.min(g.y, p.y)) : q.y, y1 = xy ? cy(Math.max(g.y, p.y)) : q.y + q.h
+      // The starting point is in the plot, so each bound needs only one edge clamp.
+      const x0 = Math.max(q.x, Math.min(g.x, p.x)), x1 = Math.min(q.x + q.w, Math.max(g.x, p.x))
+      const y0 = xy ? Math.max(q.y, Math.min(g.y, p.y)) : q.y
+      const y1 = xy ? Math.min(q.y + q.h, Math.max(g.y, p.y)) : q.y + q.h
       this.place({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
       return
     }

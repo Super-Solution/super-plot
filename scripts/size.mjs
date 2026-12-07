@@ -6,6 +6,7 @@
 //   node scripts/size.mjs --check   also fail when a case is over its budget (`npm run gate` runs this)
 import { build } from 'esbuild'
 import { gzipSync } from 'node:zlib'
+import { resolve } from 'node:path'
 import { overBudget } from './size-budget.mjs'
 
 const core = '@supersolutions/super-plot-core'
@@ -42,7 +43,8 @@ for (const [name, [src]] of Object.entries(cases)) {
     for (const i of outs[k].imports) if (i.kind === 'import-statement' && outs[i.path]) visit(i.path)
   }
   visit(Object.keys(outs).find(k => k.endsWith('stdin.js')))
-  const bytes = k => Buffer.from(r.outputFiles.find(f => f.path.endsWith(k.replace(/^size-out\//, '/'))).contents)
+  const files = new Map(r.outputFiles.map(f => [resolve(f.path), f.contents]))
+  const bytes = k => Buffer.from(files.get(resolve(k)))
   const main = Buffer.concat([...seen].map(bytes))
   measured[name] = gzipSync(main).length / 1024
   console.log(name.padEnd(28), kb(main.length).padStart(6), 'KB min', kb(gzipSync(main).length).padStart(6), 'KB gzip')
