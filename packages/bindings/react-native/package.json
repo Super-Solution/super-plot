@@ -1,6 +1,6 @@
 {
   "name": "@supersolutions/super-plot-react-native",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "description": "Native React rendering and touch interaction for Super Plot.",
   "license": "Apache-2.0",
   "type": "module",
@@ -20,7 +20,7 @@
     "url": "https://github.com/Super-Solution/super-plot.git",
     "directory": "packages/bindings/react-native"
   },
-  "dependencies": { "@supersolutions/super-plot-core": "0.8.4" },
+  "dependencies": { "@supersolutions/super-plot-core": "0.8.5" },
   "peerDependencies": {
     "react": ">=19 <20",
     "react-native": ">=0.84 <1",
