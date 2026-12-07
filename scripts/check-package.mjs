@@ -2,7 +2,7 @@
 // Copyright 2026 SUPER SOLUTION LABS INC
 // Fails the build when a package breaks the layering, ships the wrong files, or does not run in plain Node.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { packages, VERSION } from './packages.mjs'
@@ -48,14 +48,33 @@ for (const p of packages) {
     if (!existsSync(join(p.dir, root))) continue
     for (const f of walk(join(p.dir, root))) {
       if (!/\.(ts|tsx|js)$/.test(f) || f.endsWith('.d.ts') && false) continue
-      for (const imp of bare(readFileSync(f, 'utf8'))) {
+      const source = readFileSync(f, 'utf8')
+      for (const imp of bare(source)) {
         if (imp === 'react/jsx-runtime') continue
         if (!p.allowed.includes(imp)) fail(`${f}: imports "${imp}" which ${p.name} may not depend on`)
       }
+      if (p.dir === 'packages/bindings/react-native') {
+        const coreImports = [...source.matchAll(/(?:from|import)\s*\(?\s*['"](@supersolutions\/super-plot-core[^'"]*)['"]/g)]
+        for (const [, entry] of coreImports) {
+          if (!/^@supersolutions\/super-plot-core\/(?:base|canvas|transforms|charts\/(?:basic|business|stats|hierarchy|text))$/.test(entry)) {
+            fail(`${f}: imports "${entry}" outside the native core entry points`)
+          }
+        }
+        if (/\b(?:window|document)\s*\.|\b(?:HTMLElement|HTMLCanvasElement|SVGElement)\b/.test(source)) {
+          fail(`${f}: native binding uses a DOM global or type`)
+        }
+      }
     }
   }
-  // `npm` is npm.cmd on Windows, which cannot be spawned without a shell
-  const pack = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: p.dir, encoding: 'utf8', shell: process.platform === 'win32' }))[0]
+  // An explicit package path avoids npm selecting the workspace by cwd.
+  const packArgs = ['pack', resolve(p.dir), '--dry-run', '--json', '--ignore-scripts', '--workspaces=false']
+  const npmCli = process.env.npm_execpath
+  const result = npmCli
+    ? execFileSync(process.execPath, [npmCli, ...packArgs], { encoding: 'utf8' })
+    : execFileSync('npm', packArgs, { encoding: 'utf8', shell: process.platform === 'win32' })
+  const plan = JSON.parse(result)
+  const pack = Array.isArray(plan) ? plan[0] : plan
+  if (!pack) { fail(`${p.name}: npm produced no package plan`); continue }
   const files = pack.files.map(f => f.path)
   if (files.some(f => f.startsWith('src/') || f.startsWith('tests/') || f.endsWith('.tsbuildinfo'))) fail(`${p.name}: package ships sources or tests`)
   if (!files.includes('README.md')) fail(`${p.name}: README.md missing from package`)

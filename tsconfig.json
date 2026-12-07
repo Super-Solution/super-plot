@@ -26,5 +26,6 @@
       "@supersolutions/super-plot-chat-plugin": ["packages/integrations/chat-plugin/src/index.ts"]
     }
   },
-  "include": ["packages/*/src", "packages/bindings/*/src", "packages/integrations/*/src", "tests", "examples/**/*.ts", "examples/**/*.tsx"]
+  "include": ["packages/*/src", "packages/bindings/*/src", "packages/integrations/*/src", "tests", "examples/**/*.ts", "examples/**/*.tsx"],
+  "exclude": ["examples/react-native"]
 }

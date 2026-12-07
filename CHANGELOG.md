@@ -1,6 +1,12 @@
 # Changelog
 
-All four npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-chat-plugin`) share one version.
+All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-react-native`, `-chat-plugin`) share one version.
+
+## 0.8.5
+
+### Added
+
+- **`@supersolutions/super-plot-react-native`**: the native React binding for iOS and Android. It draws the same plot specs as the web bindings with `react-native-svg` and `react-native-gesture-handler` (both peer dependencies, with `react` and `react-native`), and depends only on `@supersolutions/super-plot-core`. No chart, validation or rendering behaviour of the other four packages changes; they move to 0.8.5 with it.
 
 ## 0.8.4
 

@@ -1,0 +1,37 @@
+{
+  "name": "@supersolutions/super-plot-react-native",
+  "version": "0.8.5",
+  "description": "Native React rendering and touch interaction for Super Plot.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "author": "SUPER SOLUTION LABS INC",
+  "engines": { "node": ">=22" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "react-native": "./dist/index.js",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "react-native": "./dist/index.js", "import": "./dist/index.js" },
+    "./card": { "types": "./dist/card.d.ts", "react-native": "./dist/card.js", "import": "./dist/card.js" }
+  },
+  "sideEffects": ["./dist/index.js", "./src/index.ts"],
+  "files": ["dist", "README.md", "LICENSE", "NOTICE"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Super-Solution/super-plot.git",
+    "directory": "packages/bindings/react-native"
+  },
+  "dependencies": { "@supersolutions/super-plot-core": "0.8.5" },
+  "peerDependencies": {
+    "react": ">=19 <20",
+    "react-native": ">=0.84 <1",
+    "react-native-gesture-handler": ">=3.3 <4",
+    "react-native-svg": ">=15 <16"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-gesture-handler": "3.3.0",
+    "react-native-svg": "15.16.0"
+  }
+}

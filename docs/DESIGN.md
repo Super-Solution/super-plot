@@ -10,7 +10,8 @@ thin framework bindings, one theme vocabulary. This page says how Super Plot mee
 spec (JSON) -> validatePlot (transform runs here) -> chart.compile(ctx) -> plugins.afterCompile -> Scene -> renderer -> plugins.afterDraw
                                                               |-> renderSvg (core, string)
                                                               |-> web mount (DOM, events): SVG, or canvas for dense charts
-                                                              |-> drawScene (core, any 2D context) / your native renderer
+                                                              |-> drawScene (core, any 2D context)
+                                                              |-> React Native mount (SVG and native touch)
 ```
 
 - The **spec** is plain JSON: `{ type, data: rows, x, y, series, ... }`. Rows are objects (wide or long form).
@@ -19,7 +20,8 @@ spec (JSON) -> validatePlot (transform runs here) -> chart.compile(ctx) -> plugi
 - A **chart** is a `ChartDef` (`type, name, summary, useWhen, fields, example, compile, describe`). 32 are registered (see `chartTypes()` and [SPEC.md](SPEC.md)): bar, line, area, scatter, pie, donut, histogram, box, violin, heatmap, calendar, waterfall, bullet, bump, timeline, radar, treemap, sunburst, sankey, chord, parallel, funnel, waffle, beeswarm, gauge, wordcloud, scatter3d, surface, and the four maps.
 - The **scene** is a serializable list of marks (rect, path, circle, line, text) with roles and tooltips, plus `axes` (the plot
   rectangle and each axis's kind, domain, pixel range and column) and `panels` for small multiples. Renderers do not know about
-  charts; the web binding maps pointer pixels back to data through `axes` for zoom, pan and brush.
+  charts. The Web and React Native bindings map interaction coordinates through
+  `axes` for zoom, pan and brush.
 - **`transform`** turns raw rows into the rows the chart reads (filter, timeUnit, aggregate, sort, top, bin, window, fold, index; at most 10 steps; no expressions), inside
   validation, so every later column check sees the output columns and an agent can send raw data plus "monthly average".
 
