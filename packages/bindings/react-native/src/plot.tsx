@@ -5,11 +5,14 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View, useColorScheme, u
 import { GestureDetector } from 'react-native-gesture-handler'
 import type { Path } from 'react-native-svg'
 import {
-  brushRect, createTheme, fillString, invert, matchMarks, plotTable, readRange, resolveRef, resolveStrings, resolveTheme,
+  brushRect, createTheme, fillString, invert, matchMarks, plotTable, resolveRef, resolveStrings, resolveTheme,
   selectionOf, zoomDomain, type Brush, type BrushSelection, type CardRef, type CardRefResult, type HitIndex,
   type Issue, type Mark, type RenderOptions, type Scene, type Tip, type UiStrings, type View as AxisView, type ZoomRange
 } from '@supersolutions/super-plot-core/base'
-import { clampView, compileNativePlot, viewerRanges, zoomReport, type Point } from './plot-model.js'
+import {
+  canToggleSeries, clampView, compileNativePlot, nativeDimension, readNativeBrush, readNativeZoom,
+  viewerRanges, zoomReport, type Point
+} from './plot-model.js'
 import { SceneView, nativeColor } from './scene-view.js'
 import { usePlotGestures } from './use-plot-gestures.js'
 
@@ -66,10 +69,10 @@ function labels(locale: string | undefined) {
         unsupported: 'Maps and 3D charts are currently unavailable on mobile.' }
 }
 
-function Action({ label, color, selected, onPress, children }: {
-  label: string; color: string; selected?: boolean; onPress: () => void; children?: string
+function Action({ label, color, selected, disabled, onPress, children }: {
+  label: string; color: string; selected?: boolean; disabled?: boolean; onPress: () => void; children?: string
 }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={selected === undefined ? undefined : { selected }}
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected, disabled }} disabled={disabled}
     onPress={onPress} style={({ pressed }) => [styles.action, { opacity: pressed ? 0.55 : 1, borderColor: color },
       selected !== undefined && { borderWidth: selected ? 2 : 1 }]}>
     <Text style={{ color, fontWeight: selected ? '700' : undefined }}>{children ?? label}</Text>
@@ -113,7 +116,7 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
   const { fontScale } = useWindowDimensions()
   const [measured, setMeasured] = useState(0)
   const [view, setView] = useState<AxisView | null>(null)
-  const [brush, setBrush] = useState<Brush | null>(null)
+  const [brushInput, setBrush] = useState<Parameters<SuperPlotHandle['setBrush']>[0]>(null)
   const [brushing, setBrushing] = useState(false)
   const [tableOpen, setTableOpen] = useState(false)
   const [focus, setFocus] = useState<string[] | undefined>()
@@ -134,29 +137,37 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
   const words = useMemo(() => ({ ...(chinese(locale) ? zhTW : undefined), ...strings }), [locale, strings])
   const ui = useMemo(() => resolveStrings(words, []), [words])
   const language = labels(locale)
-  const rawWidth = width ?? measured
+  const explicitWidth = nativeDimension(width)
+  const rawWidth = explicitWidth ?? nativeDimension(measured)
+  const explicitHeight = nativeDimension(height)
   const ink = nativeColor(nativeTheme.colors.text, '#111113')
   const muted = nativeColor(nativeTheme.colors['text-muted'], ink)
   const accent = nativeColor(nativeTheme.colors.accent, ink)
   const activeSpec = useMemo(() => focus && spec !== null && typeof spec === 'object' && !Array.isArray(spec)
     ? { ...spec, focus } : spec, [focus, spec])
   const compileOptions = useMemo<RenderOptions>(() => ({
-    width: rawWidth, height, theme: nativeTheme, locale, timeZone, strings: words, measure, hidden, plugins
-  }), [height, hidden, locale, measure, nativeTheme, plugins, rawWidth, timeZone, words])
+    width: rawWidth, height: explicitHeight, theme: nativeTheme, locale, timeZone, strings: words, measure, hidden, plugins
+  }), [explicitHeight, hidden, locale, measure, nativeTheme, plugins, rawWidth, timeZone, words])
   const original = useMemo(() => {
-    if (!Number.isFinite(rawWidth) || rawWidth <= 0) return null
+    if (rawWidth === undefined) return null
     const at = performance.now()
     return { result: compileNativePlot(activeSpec, compileOptions), at }
   }, [activeSpec, compileOptions, rawWidth])
+  const fullAxes = original?.result.ok ? original.result.scene.axes : undefined
+  const activeView = useMemo(() => {
+    const candidate = readNativeZoom(fullAxes, view)
+    return fullAxes && candidate ? clampView(fullAxes, candidate, null) : null
+  }, [fullAxes, view])
   const draw = useMemo(() => {
-    if (!view || !original?.result.ok) return original
+    if (!activeView) return original
     const at = performance.now()
-    return { result: compileNativePlot(activeSpec, { ...compileOptions, view }), at }
-  }, [activeSpec, compileOptions, original, view])
+    return { result: compileNativePlot(activeSpec, { ...compileOptions, view: activeView }), at }
+  }, [activeSpec, activeView, compileOptions, original])
   const rendered = draw?.result
   const scene = rendered?.ok ? rendered.scene : undefined
-  const fullAxes = original?.result.ok ? original.result.scene.axes : undefined
   const axes = scene?.axes
+  const brush = useMemo(() => readNativeBrush(axes, brushInput), [axes, brushInput])
+  const visibleSeries = scene?.series.filter(series => !series.hidden).length ?? 0
   const sel = picked?.scene === scene ? picked?.mark : undefined
 
   useEffect(() => {
@@ -179,7 +190,7 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
   }, [])
 
   function updateView(candidate: AxisView | null, complete: boolean) {
-    const next = fullAxes && candidate ? clampView(fullAxes, candidate, view) : null
+    const next = fullAxes && candidate ? clampView(fullAxes, candidate, activeView) : null
     setView(next)
     setPicked(null)
     if (complete) onZoom?.(zoomReport(fullAxes, next))
@@ -190,6 +201,8 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
     if (complete) onBrush?.(next && axes ? selectionOf(axes, next) : null)
   }
   function toggleSeries(key: string) {
+    const series = scene?.series.find(item => item.key === key)
+    if (!series || !canToggleSeries(series, visibleSeries)) return
     const next = new Set(hidden)
     if (next.has(key)) next.delete(key)
     else next.add(key)
@@ -260,7 +273,7 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
         setViewerHidden(nextHidden)
         onHiddenChange?.([...nextHidden])
       }
-      if (view) updateView(null, true)
+      if (activeView) updateView(null, true)
       if (focus?.length) updateDrill([])
       AccessibilityInfo.announceForAccessibility(resolved.label)
     }
@@ -269,27 +282,17 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
 
   useImperativeHandle(ref, (): SuperPlotHandle => ({
     getScene: () => scene ?? null,
-    getZoom: () => zoomReport(axes, view),
-    setZoom: range => {
-      const x = readRange(range?.x) ?? undefined
-      const y = readRange(range?.y) ?? undefined
-      updateView(x || y ? { x, y } : null, false)
-    },
+    getZoom: () => zoomReport(axes, activeView),
+    setZoom: range => updateView(readNativeZoom(fullAxes, range), false),
     getBrush: () => axes && brush ? selectionOf(axes, brush) : null,
     setBrush: range => {
-      const read = (axis: 'x' | 'y') => {
-        const value = range?.[axis]
-        if (axes?.[axis].kind === 'band' && Array.isArray(value) && value.every(v => typeof v === 'string')) return value as string[]
-        return readRange(value) ?? undefined
-      }
-      const x = read('x'), y = read('y')
-      updateBrush(x || y ? { x, y } : null, false)
+      setBrush(axes ? readNativeBrush(axes, range) : range)
+      setPicked(null)
     },
     highlight: value => activateRef(value, false),
     reveal: value => activateRef(value, true)
   }))
 
-  const canvasHeight = scene ? height ?? scene.height : height
   const match = useMemo(() => {
     if (!scene || reference === null) return undefined
     const resolved = resolveRef(spec, reference, { hidden })
@@ -298,21 +301,21 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
   const guide = axes && brush ? brushRect(axes, brush) : null
   const gesture = usePlotGestures({
     axes, brushing, interactive: interactive && !!scene,
-    toScene: (x, y) => scene ? { x: x * scene.width / rawWidth, y: y * scene.height / (canvasHeight ?? scene.height) } : { x, y },
+    toScene: (x, y) => scene && rawWidth !== undefined ? { x: x * scene.width / rawWidth, y } : { x, y },
     inspect, setView: updateView, setBrush: updateBrush
   })
   const tip = tooltip && rendered?.ok && rendered.spec.tooltip !== false ? sel?.tip ?? (match && match.tip >= 0 ? scene?.marks[match.tip]?.tip : undefined) : undefined
   const legend = rendered?.ok && rendered.spec.legend !== 'none' && scene?.marks.some(mark => mark.legendKey !== undefined)
   const isUnsupported = rendered?.issues.some(issue => issue.code === 'native_unsupported_type')
 
-  return <View style={[styles.root, width !== undefined && { width }, style]} onLayout={event => {
+  return <View style={[styles.root, explicitWidth !== undefined && { width: explicitWidth }, style]} onLayout={event => {
     const next = event.nativeEvent.layout.width
     if (next > 0) setMeasured(previous => Math.abs(next - previous) >= 0.5 ? next : previous)
   }}>
-    {scene && canvasHeight !== undefined ? <>
+    {scene && rawWidth !== undefined ? <>
       <GestureDetector gesture={gesture}>
         <View collapsable={false}>
-          <SceneView scene={scene} width={rawWidth} height={canvasHeight} label={accessibilityLabel ?? `${scene.title}. ${scene.description}`}
+          <SceneView scene={scene} width={rawWidth} height={scene.height} label={accessibilityLabel ?? `${scene.title}. ${scene.description}`}
             ink={ink} accent={accent} setPath={setPath} selected={sel} match={match} brush={guide} />
         </View>
       </GestureDetector>
@@ -326,7 +329,7 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
       <View style={styles.controls}>
         {interactive && axes?.zoom ? <>
           <Action label={ui.mapZoomIn} color={accent} onPress={() => zoom(1.6)}>+</Action>
-          {view && <>
+          {activeView && <>
             <Action label={ui.mapZoomOut} color={accent} onPress={() => zoom(1 / 1.6)}>−</Action>
             <Action label={ui.toolResetName} color={accent} onPress={() => updateView(null, true)} />
           </>}
@@ -338,7 +341,8 @@ export const SuperPlot = forwardRef<SuperPlotHandle, SuperPlotProps>(function Su
       </View>
       {interactive && legend && <View style={styles.controls}>
         {scene.series.map(series => <Action key={series.key} label={fillString(ui.legendToggle, { label: series.label })}
-          color={series.hidden ? muted : ink} selected={!series.hidden} onPress={() => toggleSeries(series.key)}>
+          color={series.hidden ? muted : ink} selected={!series.hidden} disabled={!canToggleSeries(series, visibleSeries)}
+          onPress={() => toggleSeries(series.key)}>
           {series.label}
         </Action>)}
       </View>}

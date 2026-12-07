@@ -3,6 +3,28 @@
 2026-12-07 (UTC+8). The packed Expo example uses the deterministic fixtures
 in `examples/react-native/index.tsx`.
 
+## Follow-up for review
+
+- Android pinch commits the last two-finger viewport. The underlying gesture
+  handler reports one pointer when the first finger lifts.
+- The native imperative handle validates date epochs, logarithmic ranges,
+  and categories against the active axes. Input dimensions are checked before
+  they reach the native layout.
+- The final visible legend series stays on. Its control exposes the disabled
+  state to accessibility services.
+
+The build passed all 13 size budgets. The native package measured 125.0 KiB
+gzip with its platform peers external. Five packages passed the package check.
+The generated spec and conformance are current. Go tests, Go vet, Python
+conformance and all 47 native unit tests passed.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `supersolutions-super-plot-core-0.8.4.tgz` | `25a8dd2c50b1184bf6059a2c8aaf819ad67aba4cec98d66629291107596830f4` |
+| `supersolutions-super-plot-react-native-0.8.4.tgz` | `381759dc8cff89c017952841792300aecf50b85b13eac9ce5a6182781d941f9e` |
+
+## Previous Expo acceptance run
+
 | Check | Result |
 | --- | --- |
 | Package and consumer | Five package manifests passed the package check. The standalone Expo consumer installed the Core and React Native tarballs and passed TypeScript. |

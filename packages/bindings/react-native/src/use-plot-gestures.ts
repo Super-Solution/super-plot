@@ -2,8 +2,8 @@
 // Copyright 2026 SUPER SOLUTION LABS INC
 import { useEffect, useRef } from 'react'
 import { useCompetingGestures, useLongPressGesture, usePanGesture, usePinchGesture, useTapGesture } from 'react-native-gesture-handler'
-import { panDomain, pinchDomain, type Brush, type SceneAxes, type View } from '@supersolutions/super-plot-core/base'
-import { inPlot, nativeBrush, viewerRanges, type Point } from './plot-model.js'
+import { panDomain, type Brush, type SceneAxes, type View } from '@supersolutions/super-plot-core/base'
+import { inPlot, nativeBrush, nativePinch, viewerRanges, type PlotMotion, type Point } from './plot-model.js'
 
 interface Options {
   axes: SceneAxes | undefined
@@ -15,12 +15,11 @@ interface Options {
   setBrush: (brush: Brush | null, complete: boolean) => void
 }
 
-type Motion = { axes: SceneAxes; point: Point; view: View }
 const axisKeys = ['x', 'y'] as const
 
 export function usePlotGestures(options: Options) {
-  const panStart = useRef<Motion | null>(null)
-  const pinchStart = useRef<(Motion & { scale: number }) | null>(null)
+  const panStart = useRef<PlotMotion | null>(null)
+  const pinchStart = useRef<(PlotMotion & { scale: number; lastView: View | null }) | null>(null)
   const holding = useRef(false)
   const pendingFrame = useRef<number | null>(null)
   const cancelFrame = () => {
@@ -96,17 +95,13 @@ export function usePlotGestures(options: Options) {
     }
   })
 
-  function updatePinch(x: number, y: number, scale: number, complete: boolean) {
+  function updatePinch(x: number, y: number, scale: number, pointers: number) {
     const motion = pinchStart.current
-    if (!motion || scale <= 0) return
-    const p = options.toScene(x, y)
-    const next: View = {}
-    for (const key of axisKeys) {
-      if (motion.view[key]) {
-        next[key] = pinchDomain(motion.axes[key], motion.view[key], motion.point[key], p[key], scale / motion.scale)
-      }
-    }
-    schedule(() => options.setView(next, complete), complete)
+    if (!motion) return
+    const next = nativePinch(motion, options.toScene(x, y), scale / motion.scale, pointers)
+    if (!next) return
+    motion.lastView = next
+    schedule(() => options.setView(next, false), false)
   }
 
   const pinch = usePinchGesture({
@@ -114,13 +109,15 @@ export function usePlotGestures(options: Options) {
     runOnJS: true,
     onActivate: e => {
       const motion = start(e.focalX, e.focalY)
-      pinchStart.current = motion && { ...motion, scale: e.scale > 0 ? e.scale : 1 }
+      pinchStart.current = motion && { ...motion, scale: e.scale > 0 ? e.scale : 1, lastView: null }
     },
-    onUpdate: e => updatePinch(e.focalX, e.focalY, e.scale, false),
+    onUpdate: e => updatePinch(e.focalX, e.focalY, e.scale, e.numberOfPointers),
     onDeactivate: e => {
-      if (e.canceled) cancelFrame()
-      else updatePinch(e.focalX, e.focalY, e.scale, true)
+      // Android reports the remaining finger as the focal point when the other finger leaves.
+      const lastView = pinchStart.current?.lastView
       pinchStart.current = null
+      cancelFrame()
+      if (!e.canceled && lastView) options.setView(lastView, true)
     }
   })
   return useCompetingGestures(pinch, pan, hold, tap)

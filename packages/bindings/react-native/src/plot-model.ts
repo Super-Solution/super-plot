@@ -1,12 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 SUPER SOLUTION LABS INC
 import {
-  axisSpan, brushFromPixels, compilePlot, is3dType, isMapType, reportAxis,
+  axisSpan, brushFromPixels, compilePlot, is3dType, isMapType, pinchDomain, readRange, reportAxis,
   type AxisInfo, type AxisRange, type Brush, type CompileResult, type Rect, type RenderOptions, type SceneAxes,
-  type View, type ZoomRange
+  type SeriesInfo, type View, type ZoomRange
 } from '@supersolutions/super-plot-core/base'
 
 export interface Point { x: number; y: number }
+export interface PlotMotion { axes: SceneAxes; point: Point; view: View }
+type AxisInput = { x?: unknown; y?: unknown } | null
+
+export function nativeDimension(value: number | undefined): number | undefined {
+  return value !== undefined && Number.isFinite(value) && value > 0 ? Math.min(value, 4000) : undefined
+}
+
+export function canToggleSeries(series: SeriesInfo, visibleCount: number): boolean {
+  return series.hidden || visibleCount > 1
+}
 
 export function compileNativePlot(spec: unknown, options: RenderOptions): CompileResult {
   const type = typeof spec === 'object' && spec !== null && 'type' in spec ? spec.type : undefined
@@ -28,9 +38,41 @@ export function viewerRanges(axes: SceneAxes): View {
 
 export function zoomReport(axes: SceneAxes | undefined, view: View | null): ZoomRange | null {
   if (!axes || !view) return null
-  const x = view.x && reportAxis(axes.x, view.x) as AxisRange | undefined
-  const y = view.y && reportAxis(axes.y, view.y) as AxisRange | undefined
+  const safe = readNativeZoom(axes, view)
+  const x = safe?.x && reportAxis(axes.x, safe.x) as AxisRange
+  const y = safe?.y && reportAxis(axes.y, safe.y) as AxisRange
   return x || y ? { ...(x && { x }), ...(y && { y }) } : null
+}
+
+function readAxisRange(axis: AxisInfo, value: unknown): [number, number] | undefined {
+  if (axis.kind === 'band') return undefined
+  if (axis.kind !== 'time' && (!Array.isArray(value) || value.some(item => typeof item !== 'number'))) return undefined
+  const range = readRange(value)
+  if (!range || !range.every(Number.isFinite) || (axis.scale === 'log' && range[0] <= 0)) return undefined
+  // TimeClip rejects finite epochs outside the ECMAScript Date range when converting to ISO.
+  if (axis.kind === 'time' && range.some(value => !Number.isFinite(new Date(value).getTime()))) return undefined
+  return range
+}
+
+export function readNativeZoom(axes: SceneAxes | undefined, input: AxisInput): View | null {
+  if (!axes?.zoom || !input) return null
+  const x = readAxisRange(axes.x, input.x)
+  const y = axes.zoom === 'xy' ? readAxisRange(axes.y, input.y) : undefined
+  return x || y ? { x, y } : null
+}
+
+export function readNativeBrush(axes: SceneAxes | undefined, input: AxisInput): Brush | null {
+  if (!axes || !input) return null
+  function read(axis: AxisInfo, value: unknown) {
+    if (axis.kind !== 'band') return readAxisRange(axis, value)
+    if (!Array.isArray(value) || value.some(item => typeof item !== 'string')) return undefined
+    const picked = new Set(value)
+    const matches = (axis.domain as string[]).filter(item => picked.has(item))
+    return matches.length ? matches : undefined
+  }
+  const x = read(axes.x, input.x)
+  const y = read(axes.y, input.y)
+  return x || y ? { x, y } : null
 }
 
 export const inPlot = (point: Point, plot: Rect) => (
@@ -38,11 +80,23 @@ export const inPlot = (point: Point, plot: Rect) => (
 )
 
 export function nativeBrush(axes: SceneAxes, start: Point, end: Point): Brush | null {
-  if (!axes.brush) return null
+  if (!axes.brush || ![start.x, start.y, end.x, end.y].every(Number.isFinite)) return null
   const { plot } = axes
   const cap = (value: number, min: number, size: number) => Math.max(min, Math.min(min + size, value))
-  return brushFromPixels(axes, axes.brush, cap(start.x, plot.x, plot.w), cap(end.x, plot.x, plot.w),
-    cap(start.y, plot.y, plot.h), cap(end.y, plot.y, plot.h))
+  const x0 = cap(start.x, plot.x, plot.w), x1 = cap(end.x, plot.x, plot.w)
+  const y0 = cap(start.y, plot.y, plot.h), y1 = cap(end.y, plot.y, plot.h)
+  if (x0 === x1 || (axes.brush === 'xy' && y0 === y1)) return null
+  return readNativeBrush(axes, brushFromPixels(axes, axes.brush, x0, x1, y0, y1))
+}
+
+export function nativePinch(motion: PlotMotion, point: Point, factor: number, pointers: number): View | null {
+  if (pointers < 2 || factor <= 0 || ![point.x, point.y, factor].every(Number.isFinite)) return null
+  const view: View = {}
+  for (const key of ['x', 'y'] as const) {
+    const range = motion.view[key]
+    if (range) view[key] = pinchDomain(motion.axes[key], range, motion.point[key], point[key], factor)
+  }
+  return view
 }
 
 const toLinear = (axis: AxisInfo, value: number) => axis.scale === 'log' ? Math.log10(value) : value
