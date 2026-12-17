@@ -2,7 +2,7 @@
 
 All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-react-native`, `-chat-plugin`) share one version.
 
-## Unreleased
+## 0.9.0
 
 ### Added
 
