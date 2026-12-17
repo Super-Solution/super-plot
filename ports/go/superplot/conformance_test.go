@@ -122,6 +122,21 @@ type conformance struct {
 		} `json:"in"`
 		Out float64 `json:"out"`
 	} `json:"jitterUnit"`
+	NetworkLayout []struct {
+		In struct {
+			N     int `json:"n"`
+			Links []struct {
+				A      int     `json:"a"`
+				B      int     `json:"b"`
+				Weight float64 `json:"weight"`
+			} `json:"links"`
+			W      float64                                    `json:"w"`
+			H      float64                                    `json:"h"`
+			Box    struct{ HalfW, Top, Bottom float64 }       `json:"box"`
+			Margin struct{ Left, Right, Top, Bottom float64 } `json:"margin"`
+		} `json:"in"`
+		Out [][2]float64 `json:"out"`
+	} `json:"networkLayout"`
 	ChordLayout []struct {
 		In struct {
 			Flows []struct {
@@ -728,6 +743,28 @@ func TestJitterUnit(t *testing.T) {
 	}
 	if ran == 0 {
 		t.Fatal("no jitterUnit case ran")
+	}
+}
+
+func TestNetworkLayout(t *testing.T) {
+	c := load(t)
+	if len(c.NetworkLayout) == 0 {
+		t.Fatal("no networkLayout cases")
+	}
+	for i, k := range c.NetworkLayout {
+		var links []NetworkLink
+		for _, l := range k.In.Links {
+			links = append(links, NetworkLink{l.A, l.B, l.Weight})
+		}
+		got := NetworkLayout(k.In.N, links, k.In.W, k.In.H, NetworkBox{k.In.Box.HalfW, k.In.Box.Top, k.In.Box.Bottom}, NetworkMargin{k.In.Margin.Left, k.In.Margin.Right, k.In.Margin.Top, k.In.Margin.Bottom})
+		if len(got) != len(k.Out) {
+			t.Fatalf("networkLayout[%d]: %d points, want %d", i, len(got), len(k.Out))
+		}
+		for j, w := range k.Out {
+			if math.Abs(got[j][0]-w[0]) > 1e-9 || math.Abs(got[j][1]-w[1]) > 1e-9 {
+				t.Fatalf("networkLayout[%d] point %d: got %v want %v", i, j, got[j], w)
+			}
+		}
 	}
 }
 

@@ -1398,6 +1398,60 @@ Shows how much flows between every pair of groups on a circle: an arc for each g
 }
 ```
 
+## `network` — Network graph
+
+Shows who is linked to whom: a circle for each thing, a line for each link between two of them, the line width the strength.
+
+**Use when:** Relations between a few dozen things, where the shape of the web is the point (people and organisations, services that call each other, topics that co-occur). The same data always gives the same picture: nodes start on a grid in the order they first appear and are placed by springs, with no random numbers. Lines between the same two nodes fan out; a `label` names each. Not for flows between stages (use a sankey), flows both ways between a handful of groups (use a chord), a hierarchy (use a treemap or sunburst) or more than about 80 nodes.
+
+| Field | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `type` | string | yes |  | Chart type: network. |
+| `version` | `1` |  |  | Spec format version. Only 1 exists; may be omitted. |
+| `data` | array of rows | yes |  | Tabular rows: an array of flat objects, one per observation. Numbers must be numbers (or plain numeric strings). |
+| `title` | string |  |  | Chart title. State the takeaway or the subject, not "Chart". |
+| `subtitle` | string |  |  | One line of context under the title: unit, period, filter. |
+| `description` | string |  |  | Long description for screen readers and agents. Generated from the data when omitted. |
+| `source` | string |  |  | Source line shown small under the chart. |
+| `legend` | `auto` \| `top` \| `bottom` \| `right` \| `none` |  | `"auto"` | Legend placement. `auto` hides it for a single series and picks a side from the available width. |
+| `tooltip` | boolean |  | `true` | Show a hover tooltip (web binding only). |
+| `format` | format string |  |  | Value format: auto, compact, integer, percent (ratios, 0.25 shows as 25%), percent:N (exactly N decimals), fixed:N, currency:CODE. `currency:CODE:compact` abbreviates large amounts ($1.2B) and `:narrow` uses the narrow symbol ("$", not "US$"), in that order. A `~suffix` (1 to 16 characters) is printed after every value and axis tick, e.g. `integer~ days` shows 92 days; a `prefix^` (1 to 8 characters) goes before it, after the minus sign, e.g. `NT$^integer` shows NT$1,234. |
+| `colors` | object |  |  | Series (or slice/category) name to CSS colour, e.g. {"Revenue":"#2962FF"}. Hex, rgb(), hsl(), a colour name or var(--x). Unlisted series keep palette colours. |
+| `transform` | array of steps |  |  | Data steps run before the chart reads its columns, in order (at most 10): filter, timeUnit, aggregate, sort, top, bin (round bins: start and end columns), window (running sum, mean, count, rank, pctChange, lag, lead, movingMean, ema, per group, in a sort order), fold (wide columns to key/value rows) and index (rescale each group so its value at a base point is 100). No expressions. E.g. [{"timeUnit":{"field":"date","unit":"month","as":"month"}},{"aggregate":{"groupBy":["month"],"fields":{"revenue":"mean"}}}]. Column fields then refer to the output. |
+| `patterns` | boolean |  |  | Default false. Add a texture per series to filled marks (bars, areas, slices, cells) so series stay apart without colour: colour-blind readers, greyscale print. |
+| `key` | column name |  |  | Column that identifies each row (an id, read after `transform`). A reference names rows by it (`key=<id>`, see `resolveRef`); every row should have one, and each only once (`key_missing`, `key_duplicate` warnings). |
+| `from` | column name | yes |  | Column naming the node each link starts at. A row whose `to` is empty only names this node (one nothing links to). |
+| `to` | column name | yes |  | Column naming the node each link ends at. Rows with the same two nodes and the same `label` are one link; a link from a node to itself is skipped. |
+| `value` | column name |  |  | Numeric column giving the strength of each link: the line width, how hard the two nodes pull together, and the size of a node (its links added up). Rows of one link are summed; zero and negative values are skipped. Without it every row counts 1. |
+| `label` | column name |  |  | Column with the text written on each link (the kind of relation). Shown where there is room; the tooltip always has it. |
+| `group` | column name |  |  | Column that gives a node its colour: the group of the first row that names it in `from`. A node with none is grey. |
+| `directed` | boolean |  | `false` | Draw an arrowhead at the `to` end of each link, and keep a link from a to b apart from one from b to a. Off, a link has no direction. |
+
+```json
+{
+  "type": "network",
+  "title": "Who works with whom",
+  "subtitle": "Shared projects, last year. Invented figures",
+  "from": "from",
+  "to": "to",
+  "value": "projects",
+  "label": "kind",
+  "group": "team",
+  "data": [
+    {"from":"Ada","to":"Ben","projects":5,"kind":"design","team":"Product"},
+    {"from":"Ada","to":"Chen","projects":3,"kind":"review","team":"Product"},
+    {"from":"Ben","to":"Chen","projects":2,"kind":"design","team":"Product"},
+    {"from":"Chen","to":"Dara","projects":4,"kind":"build","team":"Product"},
+    {"from":"Dara","to":"Eli","projects":6,"kind":"build","team":"Platform"},
+    {"from":"Dara","to":"Fay","projects":2,"kind":"review","team":"Platform"},
+    {"from":"Eli","to":"Fay","projects":3,"kind":"build","team":"Platform"},
+    {"from":"Eli","to":"Gus","projects":1,"kind":"support","team":"Platform"},
+    {"from":"Ben","to":"Gus","projects":1,"kind":"support","team":"Product"},
+    {"from":"Hana","to":"","team":"Data"}
+  ]
+}
+```
+
 ## `parallel` — Parallel coordinates
 
 Draws each row as a line across several vertical axes, one per measure, to compare many measures at once.

@@ -166,6 +166,29 @@ export const gallery: { id: string; note: string; spec: Record<string, unknown> 
     }
   },
   {
+    id: 'network-team', note: 'nodes start on a grid in data order and are placed by springs with no random numbers, so the same data is always the same picture; colour is the team, line width the shared projects, names sit on the lines where there is room',
+    spec: {
+      type: 'network', title: 'Who works with whom', subtitle: 'Shared projects, last year. Invented figures', from: 'from', to: 'to', value: 'projects', label: 'kind', group: 'team',
+      data: [
+        { from: 'Ada', to: 'Ben', projects: 5, kind: 'design', team: 'Product' }, { from: 'Ada', to: 'Chen', projects: 3, kind: 'review', team: 'Product' },
+        { from: 'Ben', to: 'Chen', projects: 2, kind: 'design', team: 'Product' }, { from: 'Chen', to: 'Dara', projects: 4, kind: 'build', team: 'Product' },
+        { from: 'Dara', to: 'Eli', projects: 6, kind: 'build', team: 'Platform' }, { from: 'Dara', to: 'Fay', projects: 2, kind: 'review', team: 'Platform' },
+        { from: 'Eli', to: 'Fay', projects: 3, kind: 'build', team: 'Platform' }, { from: 'Eli', to: 'Gus', projects: 1, kind: 'support', team: 'Platform' },
+        { from: 'Ben', to: 'Gus', projects: 1, kind: 'support', team: 'Product' }, { from: 'Hana', to: '', team: 'Data' }
+      ]
+    }
+  },
+  {
+    id: 'network-calls', note: 'directed: an arrowhead at the end each link points to; two links between the same pair (one each way) fan out as arcs',
+    spec: {
+      type: 'network', title: 'Which service calls which', subtitle: 'Requests per minute. Invented figures', from: 'caller', to: 'callee', value: 'rpm', directed: true, format: 'compact',
+      data: [
+        { caller: 'web', callee: 'api', rpm: 1200 }, { caller: 'api', callee: 'auth', rpm: 900 }, { caller: 'api', callee: 'db', rpm: 2400 }, { caller: 'api', callee: 'cache', rpm: 3100 },
+        { caller: 'cache', callee: 'api', rpm: 800 }, { caller: 'worker', callee: 'db', rpm: 700 }, { caller: 'worker', callee: 'queue', rpm: 650 }, { caller: 'api', callee: 'queue', rpm: 400 }
+      ]
+    }
+  },
+  {
     id: 'scatter-jitter', note: 'jitter nudges stacked dots by a fixed offset so whole-number scores show; the data and the tooltip keep the true values',
     spec: {
       type: 'scatter', title: 'Satisfaction by tenure', subtitle: 'One dot per customer, scores rounded to whole numbers. Invented figures. Dots are nudged 7 px so those on one spot show',

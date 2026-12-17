@@ -11,7 +11,7 @@ from pathlib import Path
 from super_plot import (
     bin_counts, bin_edges, box_stats, chart_types, describe_plot, format_percent, format_value, linear_ticks,
     nice_domain, quantile, require_valid, validate_plot, PlotSpecError,
-    chord_layout, density_peaks, jitter_unit, kde, loess, log_ticks, nice_log_domain, silverman, transform_bin_edges, waffle_cells,
+    chord_layout, network_layout, density_peaks, jitter_unit, kde, loess, log_ticks, nice_log_domain, silverman, transform_bin_edges, waffle_cells,
     GeographyError, get_geography, match_region, register_geography, unregister_geography,
     apply_transform, time_bucket, cloud_layout,
     parse_card_ref, format_card_ref, resolve_ref, date_period,
@@ -119,6 +119,16 @@ class Conformance(unittest.TestCase):
         self.assertTrue(DATA["jitterUnit"])
         for c in DATA["jitterUnit"]:
             self.assertAlmostEqual(jitter_unit(c["in"]["index"], c["in"]["axis"]), c["out"], places=9, msg=str(c["in"]))
+
+    def test_network_layout(self):
+        self.assertTrue(DATA["networkLayout"])
+        for c in DATA["networkLayout"]:
+            i = c["in"]
+            got = network_layout(i["n"], i["links"], i["w"], i["h"], i["box"], i["margin"])
+            self.assertEqual(len(got), len(c["out"]))
+            for g, w in zip(got, c["out"]):
+                self.assertAlmostEqual(g[0], w[0], places=9, msg=str(i))
+                self.assertAlmostEqual(g[1], w[1], places=9, msg=str(i))
 
     def test_chord_layout(self):
         self.assertTrue(DATA["chordLayout"])

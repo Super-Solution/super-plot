@@ -52,6 +52,7 @@ var checks = map[string]func(spec, []row, *[]Issue){
 	"treemap":   checkTreemap,
 	"sankey":    checkSankey,
 	"chord":     checkChord,
+	"network":   checkNetwork,
 }
 
 // mapChecks are the checks of the map charts: they also get the geography that geo resolved to (nil without geo).
@@ -106,6 +107,7 @@ var describers = map[string]func(spec) string{
 	"treemap":    describeTreemap,
 	"sankey":     describeSankey,
 	"chord":      describeChord,
+	"network":    describeNetwork,
 	"choropleth": describeChoropleth,
 	"bubble-map": describeBubbleMap,
 	"column-map": describeColumnMap,
@@ -1595,6 +1597,145 @@ func describeChord(s spec) string {
 	big := firstMax(ls, func(l *link) float64 { return l.value })
 	return fmt.Sprintf("%s %d groups, %d flows, %s in all. Busiest group: %s (%s in and out). Largest flow: %s to %s (%s). Arcs follow the order the groups first appear in the data.",
 		lead(s, "Chord diagram"), len(nodes), len(ls), f(total(values)), clip(busy.Name, 30), f(busy.Total), clip(big.source, 30), clip(big.target, 30), f(big.value))
+}
+
+// --- network ---------------------------------------------------------------------------------------------
+// Mirrors packages/core/src/charts/network.ts (networkModel, check, describe). The layout is NetworkLayout.
+
+const networkMaxNodes = 80
+
+type netNode struct{ name, group string }
+type netLink struct {
+	a, b  int
+	value float64
+	label string
+}
+
+func networkModel(s spec, rows []row) ([]*netNode, []*netLink, int) {
+	var nodes []*netNode
+	index := map[string]int{}
+	node := func(name, group string) int {
+		i, ok := index[name]
+		if !ok {
+			i = len(nodes)
+			index[name] = i
+			nodes = append(nodes, &netNode{name, group})
+		} else if nodes[i].group == "" && group != "" {
+			nodes[i].group = group
+		}
+		return i
+	}
+	var links []*netLink
+	at := map[string]*netLink{}
+	directed := s["directed"] == true
+	skipped := 0
+	for _, r := range rows {
+		src, dst := orEmpty(r[str(s, "from")]), orEmpty(r[str(s, "to")])
+		if src == "" {
+			skipped++
+			continue
+		}
+		group := ""
+		if g := str(s, "group"); g != "" {
+			group = orEmpty(r[g])
+		}
+		if dst == "" {
+			node(src, group)
+			continue
+		}
+		if dst == src {
+			skipped++
+			continue
+		}
+		v := 1.0
+		if col := str(s, "value"); col != "" {
+			n, ok := toNumber(r[col])
+			if !ok || !(n > 0) {
+				skipped++
+				continue
+			}
+			v = n
+		}
+		a := node(src, group)
+		b := node(dst, "")
+		label := ""
+		if col := str(s, "label"); col != "" {
+			label = orEmpty(r[col])
+		}
+		lo, hi := a, b
+		if !directed && !(a < b) {
+			lo, hi = b, a
+		}
+		key := fmt.Sprintf("%d\x00%d\x00%s", lo, hi, label)
+		if l, ok := at[key]; ok {
+			l.value += v
+		} else {
+			made := &netLink{lo, hi, v, label}
+			at[key] = made
+			links = append(links, made)
+		}
+	}
+	return nodes, links, skipped
+}
+
+func checkNetwork(s spec, rows []row, issues *[]Issue) {
+	nodes, links, skipped := networkModel(s, rows)
+	if skipped > 0 {
+		issue(issues, "warning", "links_skipped", "from", "Rows with no `from`, that start and end at the same node, or (with a `value` column) have no positive number are skipped.")
+	}
+	if len(nodes) == 0 {
+		issue(issues, "error", "no_nodes", "from", "No row names a node, so there is nothing to draw.", "Check the from and to columns.")
+	}
+	if len(nodes) > networkMaxNodes {
+		issue(issues, "error", "too_many_nodes", "from", fmt.Sprintf("A network graph can show at most %d nodes; this has %d.", networkMaxNodes, len(nodes)), `Merge small nodes into "Other", or keep the strongest links.`)
+	}
+	if len(links) > maxLinks {
+		issue(issues, "error", "too_many_links", "data", fmt.Sprintf("A network graph can show at most %d links.", maxLinks))
+	}
+}
+
+func describeNetwork(s spec) string {
+	nodes, links, _ := networkModel(s, rowsOf(s))
+	if len(nodes) == 0 {
+		return lead(s, "Network graph") + " No nodes."
+	}
+	f := formatter(s)
+	degree := make([]int, len(nodes))
+	for _, l := range links {
+		degree[l.a]++
+		degree[l.b]++
+	}
+	busy := 0
+	for i := 1; i < len(nodes); i++ {
+		if degree[i] > degree[busy] {
+			busy = i
+		}
+	}
+	t := fmt.Sprintf("%s %d nodes, %d links.", lead(s, "Network graph"), len(nodes), len(links))
+	if len(links) == 0 {
+		return t
+	}
+	word := func(n int, one, many string) string {
+		if n == 1 {
+			return one
+		}
+		return many
+	}
+	t += fmt.Sprintf(" Most linked: %s (%d %s).", clip(nodes[busy].name, 30), degree[busy], word(degree[busy], "link", "links"))
+	if str(s, "value") != "" {
+		big := firstMax(links, func(l *netLink) float64 { return l.value })
+		t += fmt.Sprintf(" Strongest link: %s to %s (%s).", clip(nodes[big.a].name, 30), clip(nodes[big.b].name, 30), f(big.value))
+	}
+	groups := map[string]bool{}
+	for _, q := range nodes {
+		if q.group != "" {
+			groups[q.group] = true
+		}
+	}
+	if len(groups) > 0 {
+		t += fmt.Sprintf(" %d %s.", len(groups), word(len(groups), "group", "groups"))
+	}
+	return t
 }
 
 // --- maps ------------------------------------------------------------------------------------------------

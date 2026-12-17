@@ -411,6 +411,10 @@ function makeSpec() {
     case 'heatmap': spec.x = 'd'; spec.y = 'e'; spec.value = num(); break
     case 'treemap': spec.label = 'd'; spec.value = num(); if (chance(0.5)) spec.group = pick(['e', 'g', 'g', 'd']); break
     case 'sankey': spec.from = 'd'; spec.to = 'e'; spec.value = num(); break
+    case 'network':
+      spec.from = 'd'; spec.to = pick(['e', 'e', 'e', 'd', 'g', 'nope'])
+      if (chance(0.6)) spec.value = num(); if (chance(0.4)) spec.label = pick(['g', 'e', 'k']); if (chance(0.4)) spec.group = pick(['g', 'k', 'd']); if (chance(0.3)) spec.directed = pick([true, false, 'yes'])
+      break
     case 'choropleth': case 'bubble-map': case 'column-map': case 'flow-map': mapFields(spec, type, data); break
     // Round 6: gauge, word cloud and the 3D charts.
     case 'gauge':
