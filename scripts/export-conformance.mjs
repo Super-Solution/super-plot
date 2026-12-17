@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const core = await import(pathToFileURL(join(root, 'packages/core/dist/index.js')).href)
-const { linearTicks, niceDomain, quantile, boxStats, binEdges, binCounts, waffleCells, jitterUnit, chordLayout, kde, silverman, densityPeaks, validatePlot, describePlot, chartCatalog, getChart, chartTypes, COMMON_FIELDS, CARTESIAN_FIELDS, LIMITS, resolveRef, datePeriod, formatCardRef } = core
+const { linearTicks, niceDomain, quantile, boxStats, binEdges, binCounts, waffleCells, jitterUnit, chordLayout, networkLayout, kde, silverman, densityPeaks, validatePlot, describePlot, chartCatalog, getChart, chartTypes, COMMON_FIELDS, CARTESIAN_FIELDS, LIMITS, resolveRef, datePeriod, formatCardRef } = core
 const { registerGeography, unregisterGeography, getGeography, matchRegion, GeographyError, GEO_LIMITS, CAMERA_LIMITS, CAMERA3D_LIMITS } = core
 
 const r = v => (typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v)
@@ -47,6 +47,19 @@ const chordCases = [
   [['solo', 'pair', 7]],
   [['m', 'n', 1e9], ['n', 'm', 1], ['o', 'm', 33.3333], ['n', 'o', 2.5]]
 ].map(f => { const flows = f.map(([source, target, value]) => ({ source, target, value })); return { in: { flows }, out: chordLayout(flows) } })
+// Network layout: springs from a grid, no random numbers; the points come out rounded to two decimals.
+const NET_BOX = { halfW: 30, top: 18, bottom: 32 }
+const NET_MARGIN = { left: 34, right: 34, top: 20, bottom: 34 }
+const networkCases = [
+  { n: 2, links: [{ a: 0, b: 1, weight: 1 }], w: 600, h: 400, box: NET_BOX, margin: NET_MARGIN },
+  { n: 5, links: [{ a: 0, b: 1, weight: 5 }, { a: 1, b: 2, weight: 2 }, { a: 2, b: 3, weight: 1 }, { a: 0, b: 3, weight: 3 }, { a: 3, b: 4, weight: 1 }], w: 600, h: 400, box: NET_BOX, margin: NET_MARGIN },
+  { n: 9, links: [{ a: 0, b: 1, weight: 0.5 }, { a: 1, b: 2, weight: 0.25 }, { a: 2, b: 0, weight: 0.75 }, { a: 3, b: 4, weight: 1 }, { a: 4, b: 5, weight: 1 }, { a: 6, b: 7, weight: 3 }, { a: 7, b: 8, weight: 0.1 }, { a: 0, b: 6, weight: 2 }], w: 800, h: 520, box: { halfW: 8, top: 8, bottom: 8 }, margin: { left: 10, right: 10, top: 10, bottom: 10 } },
+  { n: 6, links: [], w: 480, h: 300, box: NET_BOX, margin: NET_MARGIN },
+  { n: 12, links: Array.from({ length: 12 }, (_, i) => ({ a: i, b: (i * 5 + 3) % 12 === i ? (i + 1) % 12 : (i * 5 + 3) % 12, weight: 1 + (i % 4) })), w: 360, h: 240, box: { halfW: 16, top: 12, bottom: 12 }, margin: { left: 20, right: 20, top: 16, bottom: 16 } },
+  { n: 30, links: Array.from({ length: 30 }, (_, i) => ({ a: i, b: (i + 7) % 30, weight: 1e6 / (1 + i) })), w: 100, h: 60, box: NET_BOX, margin: { left: 80, right: 80, top: 50, bottom: 50 } },
+  { n: 1, links: [], w: 600, h: 400, box: NET_BOX, margin: NET_MARGIN },
+  { n: 0, links: [], w: 600, h: 400, box: NET_BOX, margin: NET_MARGIN }
+].map(c => ({ in: c, out: networkLayout(c.n, c.links, c.w, c.h, c.box, c.margin) }))
 const { logTicks, niceLogDomain, loess, transformBinEdges, currencyDigits, CURRENCY_CODES } = core
 const logTickCases = [[1, 1e6, 5], [1, 1000, 8], [1, 100, 8], [0.01, 1, 9], [20, 80, 5], [3, 800, 4], [0.5, 2e9, 6], [1e-6, 1e-3, 3]].map(([a, b, n]) => ({ in: [a, b, n], out: logTicks(a, b, n) }))
 const logNiceCases = [[3, 800], [10, 10], [1, 1000], [0.02, 0.5], [7, 7.5]].map(([a, b]) => ({ in: [a, b], out: niceLogDomain(a, b) }))
@@ -422,6 +435,14 @@ const V08_VALIDATION = [
   ['chord: nothing to draw', { type: 'chord', from: 'a', to: 'c', value: 'b', data: [{ a: 'x', c: 'x', b: 1 }, { a: 'y', c: 'z', b: -2 }] }],
   ['chord: too many groups', { type: 'chord', from: 'a', to: 'c', value: 'b', data: rowsOf(25, i => ({ a: `n${i}`, c: `n${i + 1}`, b: 1 })) }],
   ['chord: too many flows', { type: 'chord', from: 'a', to: 'c', value: 'b', data: rowsOf(301, i => ({ a: `s${i % 20}`, c: `t${Math.floor(i / 20)}`, b: 1 })) }],
+  ['network: ok', { type: 'network', from: 'a', to: 'c', data: [{ a: 'x', c: 'y' }, { a: 'y', c: 'z' }] }],
+  ['network: every option', { type: 'network', from: 'a', to: 'c', value: 'b', label: 'k', group: 'g', directed: true, data: [{ a: 'x', c: 'y', b: 2, k: 'owns', g: 'one' }, { a: 'y', c: 'x', b: 1, k: 'sues', g: 'two' }, { a: 'z', c: '', b: 1, g: 'two' }] }],
+  ['network: skipped rows', { type: 'network', from: 'a', to: 'c', value: 'b', data: [{ a: 'x', c: 'y', b: 1 }, { a: 'x', c: 'x', b: 1 }, { a: '', c: 'z', b: 1 }, { a: 'y', c: 'z', b: 0 }, { a: 'z', c: 'x', b: 'n/a' }] }],
+  ['network: nothing to draw', { type: 'network', from: 'a', to: 'c', data: [{ a: '', c: 'x' }, { a: 'y', c: 'y' }] }],
+  ['network: a node by itself is a node', { type: 'network', from: 'a', to: 'c', data: [{ a: 'solo', c: '' }] }],
+  ['network: too many nodes', { type: 'network', from: 'a', to: 'c', data: rowsOf(81, i => ({ a: `n${i}`, c: `n${i + 1}` })) }],
+  ['network: too many links', { type: 'network', from: 'a', to: 'c', data: rowsOf(301, i => ({ a: `s${i % 20}`, c: `t${Math.floor(i / 20)}` })) }],
+  ['network: directed must be a flag', { type: 'network', from: 'a', to: 'c', directed: 'yes', data: [{ a: 'x', c: 'y' }] }],
   ['scatter: jitter', { type: 'scatter', x: 'v', y: 't', jitter: 6, jitterAxis: 'x', data: W }],
   ['scatter: jitter too big', { type: 'scatter', x: 'v', y: 't', jitter: 21, data: W }],
   ['scatter: jitter below zero', { type: 'scatter', x: 'v', y: 't', jitter: -1, data: W }],
@@ -671,6 +692,11 @@ const describeCases = [
   D('bar: missing in one of two series only', { type: 'bar', x: 'k', y: ['p', 'q'], data: [{ k: 'a', p: 2, q: null }, { k: 'b', p: null, q: null }, { k: 'c', p: 4, q: 1 }] }),
   D('chord: two ways between regions', { type: 'chord', from: 'a', to: 'b', value: 'v', format: 'integer', data: [{ a: 'x', b: 'm', v: 3.2 }, { a: 'm', b: 'x', v: 2 }, { a: 'x', b: 'm', v: 1 }, { a: 'm', b: 'z', v: 6.2 }, { a: 'z', b: 'x', v: 6.2 }] }),
   D('chord: nothing positive', { type: 'chord', from: 'a', to: 'b', value: 'v', title: 'Empty', data: [{ a: 'x', b: 'x', v: 3 }, { a: 'x', b: 'y', v: 0 }] }),
+  D('network: groups, labels and a value', { type: 'network', from: 'a', to: 'b', value: 'v', label: 'k', group: 'g', title: 'Who works with whom', format: 'integer', data: [{ a: 'x', b: 'm', v: 3.2, k: 'design', g: 'one' }, { a: 'm', b: 'x', v: 2, k: 'build', g: 'two' }, { a: 'x', b: 'm', v: 1, k: 'design', g: 'one' }, { a: 'm', b: 'z', v: 6.2, k: 'build', g: 'two' }, { a: 'solo', b: '', v: 1, g: 'one' }] }),
+  D('network: directed keeps two ways apart', { type: 'network', from: 'a', to: 'b', directed: true, data: [{ a: 'x', b: 'y' }, { a: 'y', b: 'x' }, { a: 'y', b: 'z' }, { a: 'x', b: 'y' }] }),
+  D('network: one node and no links', { type: 'network', from: 'a', to: 'b', data: [{ a: 'only', b: '' }] }),
+  D('network: ties go to the first node', { type: 'network', from: 'a', to: 'b', value: 'v', data: [{ a: 'p', b: 'q', v: 4 }, { a: 'r', b: 's', v: 4 }] }),
+  D('network: nothing', { type: 'network', from: 'a', to: 'b', title: 'Empty', data: [{ a: '', b: '' }] }),
   D('scatter: jitter both ways', { type: 'scatter', x: 'a', y: 'b', jitter: 5, data: rowsOf(12, i => ({ a: i % 3, b: i % 4 })) }),
   D('scatter: jitter sideways', { type: 'scatter', x: 'a', y: 'b', jitter: 5, jitterAxis: 'x', data: rowsOf(12, i => ({ a: i % 3, b: i % 4 })) }),
   D('scatter: jitter up and down', { type: 'scatter', x: 'a', y: 'b', jitter: 5, jitterAxis: 'y', data: rowsOf(12, i => ({ a: i % 3, b: i % 4 })) }),
@@ -1106,6 +1132,7 @@ const doc = rows({
   waffleCells: waffle,
   jitterUnit: jitterCases,
   chordLayout: chordCases,
+  networkLayout: networkCases,
   cloudLayout: cloudLayoutCases,
   chartExamples: examples,
   brokenSpecs: broken,

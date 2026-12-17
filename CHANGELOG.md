@@ -2,6 +2,12 @@
 
 All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-react-native`, `-chat-plugin`) share one version.
 
+## Unreleased
+
+### Added
+
+- **`network` chart** (`@supersolutions/super-plot-core`, group `/charts/hierarchy`): a node-link graph of who is linked to whom. `{ type: 'network', from, to, value?, label?, group?, directed?, data }`: a row is a link, a row with no `to` a lone node; `value` is the link strength (line width, pull, node size), `label` the text on the line, `group` the node colour and legend, `directed` an arrowhead at the `to` end. The picture is a function of the data: nodes start on a grid in the order they first appear and springs place them with no random numbers and no trigonometry, so `networkLayout` (exported from `/base`) gives the same points in the Go and Python ports, held equal by conformance and the fuzz. Names and link labels are drawn only where no circle, line or name is. At most 80 nodes and 300 links. Gallery specs `network-team` and `network-calls`. The chart and its layout add about 4 KB gzip to every bundle that registers all charts, so three size budgets rise by 3.8 to 4.1 KB (core full 143, web full 172.2, chat plugin 183.2) and one by 0.1 KB for its three UI strings (web base+bar+line 78.3).
+
 ## 0.8.5
 
 ### Added

@@ -376,6 +376,149 @@ func r2(v float64) float64 {
 	return jsRound(float64(v*100)) / 100
 }
 
+// Iterations of the spring step and the cap on rounds of pushing boxes apart in NetworkLayout.
+const (
+	NetworkIterations     = 300
+	NetworkSeparateRounds = 400
+)
+
+// NetworkLink joins nodes A and B (numbered from 0, A != B) with a Weight above 0.
+type NetworkLink struct {
+	A, B   int
+	Weight float64
+}
+
+// NetworkBox is the room a node takes: half its width, and the room above and below its centre.
+type NetworkBox struct{ HalfW, Top, Bottom float64 }
+
+// NetworkMargin keeps the nodes this far inside the frame.
+type NetworkMargin struct{ Left, Right, Top, Bottom float64 }
+
+// NetworkLayout is where the nodes of a network graph go, mirroring networkLayout in packages/core/src/util/network.ts:
+// springs with no random part and no trigonometry. Start on a grid in node order, 300 rounds of every pair pushing apart,
+// every link pulling together and a pull to the middle, the move capped by t (50, then max(1, t*0.985)); points are kept
+// inside the margin, boxes pushed apart (at most 400 rounds), each coordinate rounded to two decimals. Only + - * / and
+// sqrt are used, and every product is rounded before it is added so that no platform fuses them.
+func NetworkLayout(n int, links []NetworkLink, w, h float64, box NetworkBox, margin NetworkMargin) [][2]float64 {
+	if n <= 0 {
+		return nil
+	}
+	round2 := func(v float64) float64 { return jsRound(float64(v*100)) / 100 }
+	if n == 1 {
+		return [][2]float64{{round2(w / 2), round2(h / 2)}}
+	}
+	cx, cy := w/2, h/2
+	cols := int(math.Ceil(math.Sqrt(float64(n))))
+	rows := int(math.Ceil(float64(n) / float64(cols)))
+	px := make([]float64, n)
+	py := make([]float64, n)
+	for i := 0; i < n; i++ {
+		px[i] = float64(w*(float64(i%cols)+0.5)) / float64(cols)
+		py[i] = float64(h*(float64(i/cols)+0.5)) / float64(rows)
+	}
+	K := float64(math.Sqrt(float64(w*h)/float64(n)) * 0.8)
+	top := 0.0
+	for _, l := range links {
+		if l.Weight > top {
+			top = l.Weight
+		}
+	}
+	if top == 0 {
+		top = 1
+	}
+	pull := make([]float64, len(links))
+	for q, l := range links {
+		pull[q] = 0.6 + float64((l.Weight/top)*0.6)
+	}
+	t := 50.0
+	dx := make([]float64, n)
+	dy := make([]float64, n)
+	for it := 0; it < NetworkIterations; it++ {
+		for i := range dx {
+			dx[i], dy[i] = 0, 0
+		}
+		for i := 0; i < n; i++ {
+			for j := i + 1; j < n; j++ {
+				ex := px[i] - px[j]
+				ey := py[i] - py[j]
+				if ex == 0 && ey == 0 {
+					ex = 0.01 * float64(i+1)
+					ey = ex
+				}
+				d := math.Sqrt(float64(ex*ex) + float64(ey*ey))
+				f := float64(K*K) / d
+				dx[i] += float64((ex / d) * f)
+				dy[i] += float64((ey / d) * f)
+				dx[j] -= float64((ex / d) * f)
+				dy[j] -= float64((ey / d) * f)
+			}
+		}
+		for q, l := range links {
+			ex := px[l.A] - px[l.B]
+			ey := py[l.A] - py[l.B]
+			d := math.Max(1, math.Sqrt(float64(ex*ex)+float64(ey*ey)))
+			f := float64(float64(d*d)/K) * pull[q]
+			dx[l.A] -= float64((ex / d) * f)
+			dy[l.A] -= float64((ey / d) * f)
+			dx[l.B] += float64((ex / d) * f)
+			dy[l.B] += float64((ey / d) * f)
+		}
+		for i := 0; i < n; i++ {
+			dx[i] += float64((cx - px[i]) * 0.6)
+			dy[i] += float64((cy - py[i]) * 0.6)
+			d := math.Max(1, math.Sqrt(float64(dx[i]*dx[i])+float64(dy[i]*dy[i])))
+			step := math.Min(d, t)
+			px[i] += float64((dx[i] / d) * step)
+			py[i] += float64((dy[i] / d) * step)
+		}
+		t = math.Max(1, float64(t*0.985))
+	}
+	keep := func() {
+		for i := 0; i < n; i++ {
+			px[i] = math.Max(margin.Left, math.Min(w-margin.Right, px[i]))
+			py[i] = math.Max(margin.Top, math.Min(h-margin.Bottom, py[i]))
+		}
+	}
+	keep()
+	for round := 0; round < NetworkSeparateRounds; round++ {
+		moved := false
+		for i := 0; i < n; i++ {
+			for j := i + 1; j < n; j++ {
+				ox := float64(box.HalfW*2) + 6 - math.Abs(px[i]-px[j])
+				oy := box.Top + box.Bottom + 6 - math.Abs(py[i]-py[j])
+				if ox <= 0 || oy <= 0 {
+					continue
+				}
+				moved = true
+				if ox < oy {
+					s := 1.0
+					if px[i] <= px[j] {
+						s = -1
+					}
+					px[i] += float64(s*ox) / 2
+					px[j] -= float64(s*ox) / 2
+				} else {
+					s := 1.0
+					if py[i] <= py[j] {
+						s = -1
+					}
+					py[i] += float64(s*oy) / 2
+					py[j] -= float64(s*oy) / 2
+				}
+			}
+		}
+		keep()
+		if !moved {
+			break
+		}
+	}
+	out := make([][2]float64, n)
+	for i := range out {
+		out[i] = [2]float64{round2(px[i]), round2(py[i])}
+	}
+	return out
+}
+
 // NiceLogDomain widens [lo, hi] (both above zero) to powers of ten; a single value gets one decade each side.
 func NiceLogDomain(lo, hi float64) (float64, float64) {
 	if !(lo > 0) || !(hi > 0) {

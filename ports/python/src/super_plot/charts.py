@@ -13,7 +13,7 @@ from ._js import clip, is_finite_number, is_number, js_string, key_string, numbe
 from .data import detect_x_kind, distinct, matrix, observations
 from .geo import Geography, js_trim, normalize_region
 from .isotime import _civil_from_days, to_time
-from .numeric import chord_layout, bin_counts, bin_edges, box_stats, closest, correlation, density_peaks, extent, js_round, kde, mean, quantile, r2, total, waffle_cells, waffle_grid
+from .numeric import chord_layout, network_layout, bin_counts, bin_edges, box_stats, closest, correlation, density_peaks, extent, js_round, kde, mean, quantile, r2, total, waffle_cells, waffle_grid
 from .text import format_date, format_datetime, format_duration, format_percent, value_formatter
 
 Spec = dict[str, Any]
@@ -1041,6 +1041,109 @@ def _describe_chord(spec: Spec) -> str:
     return (f"{_lead(spec, 'Chord diagram')} {len(nodes)} groups, {len(ls)} flows, {f(total([l['value'] for l in ls]))} in all. "
             f"Busiest group: {clip(busy['name'], 30)} ({f(busy['total'])} in and out). "
             f"Largest flow: {clip(big['source'], 30)} to {clip(big['target'], 30)} ({f(big['value'])}). Arcs follow the order the groups first appear in the data.")
+
+
+# ---------------------------------------------------------------------------------------- network
+# Mirrors `packages/core/src/charts/network.ts` (`networkModel`, check, describe). The layout is `network_layout`.
+
+NETWORK_MAX_NODES = 80
+
+
+def _network_model(spec: Spec, rows: list[dict]) -> tuple[list[dict], list[dict], int]:
+    """Nodes ({"name", "group"}), links ({"a", "b", "value", "label"}) and the number of rows left out."""
+    nodes: list[dict] = []
+    index: dict[str, int] = {}
+
+    def node(name: str, group: str) -> int:
+        i = index.get(name)
+        if i is None:
+            i = len(nodes)
+            index[name] = i
+            nodes.append({"name": name, "group": group})
+        elif not nodes[i]["group"] and group:
+            nodes[i]["group"] = group
+        return i
+
+    links: list[dict] = []
+    at: dict[str, dict] = {}
+    directed = spec.get("directed") is True
+    skipped = 0
+    for r in rows:
+        src = or_empty(r.get(spec["from"]))
+        dst = or_empty(r.get(spec["to"]))
+        if src == "":
+            skipped += 1
+            continue
+        group = or_empty(r.get(spec["group"])) if spec.get("group") else ""
+        if dst == "":
+            node(src, group)
+            continue
+        if dst == src:
+            skipped += 1
+            continue
+        v = 1.0
+        if spec.get("value"):
+            n = to_number(r.get(spec["value"]))
+            if n is None or n <= 0:
+                skipped += 1
+                continue
+            v = n
+        a = node(src, group)
+        b = node(dst, "")
+        label = or_empty(r.get(spec["label"])) if spec.get("label") else ""
+        lo, hi = (a, b) if directed or a < b else (b, a)
+        key = f"{lo}\u0000{hi}\u0000{label}"
+        l = at.get(key)
+        if l is not None:
+            l["value"] += v
+        else:
+            made = {"a": lo, "b": hi, "value": v, "label": label}
+            at[key] = made
+            links.append(made)
+    return nodes, links, skipped
+
+
+def _network_degree(n: int, links: list[dict]) -> list[int]:
+    degree = [0] * n
+    for l in links:
+        degree[l["a"]] += 1
+        degree[l["b"]] += 1
+    return degree
+
+
+def _check_network(spec: Spec, rows: list[dict], issues: Issues) -> None:
+    nodes, links, skipped = _network_model(spec, rows)
+    if skipped:
+        _issue(issues, "warning", "links_skipped", "from", "Rows with no `from`, that start and end at the same node, or (with a `value` column) have no positive number are skipped.")
+    if not nodes:
+        _issue(issues, "error", "no_nodes", "from", "No row names a node, so there is nothing to draw.", "Check the from and to columns.")
+    if len(nodes) > NETWORK_MAX_NODES:
+        _issue(issues, "error", "too_many_nodes", "from", f"A network graph can show at most {NETWORK_MAX_NODES} nodes; this has {len(nodes)}.", 'Merge small nodes into "Other", or keep the strongest links.')
+    if len(links) > MAX_LINKS:
+        _issue(issues, "error", "too_many_links", "data", f"A network graph can show at most {MAX_LINKS} links.")
+
+
+def _describe_network(spec: Spec) -> str:
+    nodes, links, _ = _network_model(spec, spec["data"])
+    if not nodes:
+        return f"{_lead(spec, 'Network graph')} No nodes."
+    f = _formatter(spec)
+    degree = _network_degree(len(nodes), links)
+    busy = 0
+    for i in range(1, len(nodes)):
+        if degree[i] > degree[busy]:
+            busy = i
+    t = f"{_lead(spec, 'Network graph')} {len(nodes)} nodes, {len(links)} links."
+    if not links:
+        return t
+    t += f" Most linked: {clip(nodes[busy]['name'], 30)} ({degree[busy]} {'link' if degree[busy] == 1 else 'links'})."
+    if isinstance(spec.get("value"), str):
+        big = _first_max(links, lambda l: l["value"])
+        t += f" Strongest link: {clip(nodes[big['a']]['name'], 30)} to {clip(nodes[big['b']]['name'], 30)} ({f(big['value'])})."
+    groups = {q["group"] for q in nodes if q["group"] != ""}
+    if groups:
+        t += f" {len(groups)} {'group' if len(groups) == 1 else 'groups'}."
+    return t
 
 
 # ------------------------------------------------------------------------------------------- maps
@@ -2109,6 +2212,7 @@ CHECKS: dict[str, Callable[[Spec, list[dict], Issues], None]] = {
     "treemap": _check_treemap,
     "sankey": _check_sankey,
     "chord": _check_chord,
+    "network": _check_network,
 }
 
 # Map charts: the check also gets the geography that `geo` resolved to (None when the spec has no `geo`).
@@ -2144,6 +2248,7 @@ DESCRIBE: dict[str, Callable[[Spec], str]] = {
     "treemap": _describe_treemap,
     "sankey": _describe_sankey,
     "chord": _describe_chord,
+    "network": _describe_network,
     "choropleth": _describe_choropleth,
     "bubble-map": _describe_bubble_map,
     "column-map": _describe_column_map,

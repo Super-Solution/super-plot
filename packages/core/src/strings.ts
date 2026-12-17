@@ -109,6 +109,11 @@ export const DEFAULT_STRINGS = {
   linkAria: '{source} to {target}: {value}',
   nodeAria: '{name}: in {in}, out {out}',
 
+  /** Network tooltips and accessible names. */
+  networkLinks: 'Links',
+  networkNodeAria: '{name}: {count} links',
+  networkLinkAria: '{source} and {target}',
+
   /** Calendar tooltip. */
   weekday: 'Weekday',
 

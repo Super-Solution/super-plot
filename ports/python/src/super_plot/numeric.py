@@ -509,6 +509,102 @@ def chord_layout(flows: Sequence[dict], gap: float = CHORD_GAP) -> dict:
     return {"nodes": nodes, "ribbons": ribbons}
 
 
+NETWORK_ITERATIONS = 300
+NETWORK_SEPARATE_ROUNDS = 400
+
+
+def network_layout(n: int, links: Sequence[dict], w: float, h: float, box: dict, margin: dict) -> list[list[float]]:
+    """Where the nodes of a network graph go (mirrors `networkLayout` in packages/core/src/util/network.ts).
+
+    `links` are dicts with "a" and "b" (node numbers, a != b) and "weight" (above 0); `box` has "halfW", "top", "bottom";
+    `margin` has "left", "right", "top", "bottom". Springs with no random part, no trigonometry: start on a grid in node
+    order (cols = ceil(sqrt(n)), rows = ceil(n / cols), x = w * (i % cols + 0.5) / cols, y = h * (i // cols + 0.5) / rows),
+    300 rounds of every pair pushing apart (K * K / d, K = sqrt(w * h / n) * 0.8), every link pulling together
+    (d * d / K * k, k = 0.6 + weight / largest weight * 0.6), a pull to the middle (0.6) and a move capped by t (50, then
+    max(1, t * 0.985)); points are kept inside the margins; boxes are pushed apart (at most 400 rounds); each coordinate is
+    rounded to two decimals. Only + - * / and sqrt are used, in the order of the TypeScript."""
+    if n <= 0:
+        return []
+    if n == 1:
+        return [[js_round(w / 2 * 100) / 100, js_round(h / 2 * 100) / 100]]
+    cx = w / 2
+    cy = h / 2
+    cols = math.ceil(math.sqrt(n))
+    rows = math.ceil(n / cols)
+    px = [(w * ((i % cols) + 0.5)) / cols for i in range(n)]
+    py = [(h * ((i // cols) + 0.5)) / rows for i in range(n)]
+    big_k = math.sqrt((w * h) / n) * 0.8
+    top = 0.0
+    for l in links:
+        if l["weight"] > top:
+            top = l["weight"]
+    pull = [0.6 + (l["weight"] / (top or 1)) * 0.6 for l in links]
+    t = 50.0
+    for _ in range(NETWORK_ITERATIONS):
+        dx = [0.0] * n
+        dy = [0.0] * n
+        for i in range(n):
+            for j in range(i + 1, n):
+                ex = px[i] - px[j]
+                ey = py[i] - py[j]
+                if ex == 0 and ey == 0:
+                    ex = 0.01 * (i + 1)
+                    ey = 0.01 * (i + 1)
+                d = math.sqrt(ex * ex + ey * ey)
+                f = (big_k * big_k) / d
+                dx[i] += (ex / d) * f
+                dy[i] += (ey / d) * f
+                dx[j] -= (ex / d) * f
+                dy[j] -= (ey / d) * f
+        for q, l in enumerate(links):
+            a = l["a"]
+            b = l["b"]
+            ex = px[a] - px[b]
+            ey = py[a] - py[b]
+            d = max(1.0, math.sqrt(ex * ex + ey * ey))
+            f = ((d * d) / big_k) * pull[q]
+            dx[a] -= (ex / d) * f
+            dy[a] -= (ey / d) * f
+            dx[b] += (ex / d) * f
+            dy[b] += (ey / d) * f
+        for i in range(n):
+            dx[i] += (cx - px[i]) * 0.6
+            dy[i] += (cy - py[i]) * 0.6
+            d = max(1.0, math.sqrt(dx[i] * dx[i] + dy[i] * dy[i]))
+            step = min(d, t)
+            px[i] += (dx[i] / d) * step
+            py[i] += (dy[i] / d) * step
+        t = max(1.0, t * 0.985)
+
+    def keep() -> None:
+        for i in range(n):
+            px[i] = max(margin["left"], min(w - margin["right"], px[i]))
+            py[i] = max(margin["top"], min(h - margin["bottom"], py[i]))
+
+    keep()
+    for _ in range(NETWORK_SEPARATE_ROUNDS):
+        moved = False
+        for i in range(n):
+            for j in range(i + 1, n):
+                ox = box["halfW"] * 2 + 6 - abs(px[i] - px[j])
+                oy = box["top"] + box["bottom"] + 6 - abs(py[i] - py[j])
+                if ox <= 0 or oy <= 0:
+                    continue
+                moved = True
+                if ox < oy:
+                    s = -1 if px[i] <= px[j] else 1
+                    px[i] += (s * ox) / 2
+                    px[j] -= (s * ox) / 2
+                else:
+                    s = -1 if py[i] <= py[j] else 1
+                    py[i] += (s * oy) / 2
+                    py[j] -= (s * oy) / 2
+        keep()
+        if not moved:
+            break
+    return [[js_round(px[i] * 100) / 100, js_round(py[i] * 100) / 100] for i in range(n)]
+
+
 def jitter_unit(index: int, axis: str) -> float:
     """The offset scatter `jitter` is built on: for the row at `index` in the data (0-based, counted before any series is
     hidden) and an axis ("x" or "y"), a number in [-1, 1). The murmur3 finaliser on 32-bit integers:

@@ -19,13 +19,13 @@ const cases = {
   'core base+basic': [`import { renderToSvg, registerCharts } from '${core}/base'; import { basicCharts } from '${core}/charts/basic'; registerCharts(basicCharts); console.log(renderToSvg({}))`, 65.3],
   'core base+basic+transforms': [`import { renderToSvg, registerCharts, registerTransforms } from '${core}/base'; import { basicCharts } from '${core}/charts/basic'; import { allTransforms } from '${core}/transforms'; registerCharts(basicCharts); registerTransforms(allTransforms); console.log(renderToSvg({}))`, 70.6],
   'core base+bar resolveRef': [`import { resolveRef, registerChart } from '${core}/base'; import { bar } from '${core}/charts'; registerChart(bar); console.log(resolveRef({}, 'ref:p'))`, 32.5],
-  'core full': [`import { renderToSvg } from '${core}'; console.log(renderToSvg({}))`, 139],
+  'core full': [`import { renderToSvg } from '${core}'; console.log(renderToSvg({}))`, 143],
   'web base, no chart': [`import { SuperPlot } from '${web}/base'; new SuperPlot(document.body, {})`, 51.5],
-  'web base+bar+line': [`import { SuperPlot } from '${web}/base'; import { registerChart } from '${core}/base'; import { bar, line } from '${core}/charts'; registerChart(bar); registerChart(line); new SuperPlot(document.body, {})`, 78.2],
+  'web base+bar+line': [`import { SuperPlot } from '${web}/base'; import { registerChart } from '${core}/base'; import { bar, line } from '${core}/charts'; registerChart(bar); registerChart(line); new SuperPlot(document.body, {})`, 78.3],
   'web base+basic': [`import { SuperPlot } from '${web}/base'; import { registerCharts } from '${core}/base'; import { basicCharts } from '${core}/charts/basic'; registerCharts(basicCharts); new SuperPlot(document.body, {})`, 92.8],
-  'web full': [`import { SuperPlot } from '${web}'; new SuperPlot(document.body, {})`, 168.3],
+  'web full': [`import { SuperPlot } from '${web}'; new SuperPlot(document.body, {})`, 172.2],
   'react native': [`import { SuperPlot } from '@supersolutions/super-plot-react-native'; console.log(SuperPlot)`, 150],
-  'chat plugin': [`import { createPlotChatPlugin } from '@supersolutions/super-plot-chat-plugin'; console.log(createPlotChatPlugin())`, 178.9]
+  'chat plugin': [`import { createPlotChatPlugin } from '@supersolutions/super-plot-chat-plugin'; console.log(createPlotChatPlugin())`, 183.2]
 }
 
 const kb = n => (n / 1024).toFixed(1)
