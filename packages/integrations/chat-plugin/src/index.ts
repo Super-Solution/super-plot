@@ -68,6 +68,25 @@ const text = (ref: CardRef | string): string => (typeof ref === 'string' ? ref :
  * plot, point at part of it and add its own annotations. Every tool takes an optional `card` (a card id; the newest
  * plot on screen by default).
  */
+/**
+ * The card kind with the plot's own checking added. The protocol checks the envelope (id, alt, a spec object); only this package
+ * knows whether the plot inside can be drawn. Without it a model that mistypes `type`, sends no rows or names a column that does
+ * not exist is told `ok: true` and writes "the chart is above" beside a red error box; with it the tool answers `ok: false` with
+ * the plot's own "Did you mean" text and the model corrects itself.
+ */
+const plotCardKind_deep: typeof plotCardKind = {
+  ...plotCardKind,
+  validate(spec) {
+    const shallow = plotCardKind.validate(spec)
+    if (!shallow.ok) return shallow
+    const checked = validatePlot((spec as PlotCardSpec).spec)
+    if (checked.ok) return shallow
+    const errors = checked.issues.filter(i => i.severity === 'error')
+    const lines = errors.slice(0, 5).map(i => `${i.path ? `spec.${i.path}` : 'spec'}: ${i.message}${i.hint ? ` ${i.hint}` : ''}`)
+    return { ok: false, error: `The plot cannot be drawn. ${lines.join(' ')}${errors.length > 5 ? ` (${errors.length - 5} more)` : ''}` }
+  }
+}
+
 export function createPlotChatPlugin(options: PlotChatPluginOptions = {}): PlotChatPlugin {
   const cards = new Map<string, Card>()
   let counter = 0
@@ -501,7 +520,7 @@ export function createPlotChatPlugin(options: PlotChatPluginOptions = {}): PlotC
         ...tools.map(t => ({ id: `plot.${t.name.replace(/^plot_/, '').replace(/_/g, '-')}`, surface: 'tool' as const, toolName: t.name, inputSchema: t.inputSchema }))
       ]
     },
-    cardKinds: [plotCardKind],
+    cardKinds: [plotCardKind_deep],
     mounts: { [PLOT_CARD_KIND]: mount } as PlotChatPlugin['mounts'],
     tools
   }

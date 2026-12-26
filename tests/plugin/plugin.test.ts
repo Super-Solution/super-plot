@@ -363,3 +363,26 @@ describe('options', () => {
     expect(onHover).toHaveBeenCalled()
   })
 })
+
+describe('the card kind checks the plot inside the card', () => {
+  const kind = () => createPlotChatPlugin().cardKinds![0]!
+  it('accepts a plot that can be drawn', () => {
+    expect(kind().validate(cardOf('p'))).toEqual({ ok: true })
+  })
+  it('refuses a mistyped chart type with the plot\'s own suggestion', () => {
+    const r = kind().validate(cardOf('p', { spec: { ...plotSpec(), type: 'barr' } }))
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.error).toMatch(/Did you mean "bar"/)
+  })
+  it('refuses a plot with no rows, and one that names a column that does not exist', () => {
+    expect(kind().validate(cardOf('p', { spec: { ...plotSpec(), data: [] } })).ok).toBe(false)
+    const r = kind().validate(cardOf('p', { spec: { ...plotSpec(), x: 'nope' } }))
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.error).toContain('spec.x')
+  })
+  it('still reports the envelope first', () => {
+    const r = kind().validate({ kind: PLOT_CARD_KIND, spec: plotSpec() })
+    expect(r.ok).toBe(false)
+  })
+})
+
