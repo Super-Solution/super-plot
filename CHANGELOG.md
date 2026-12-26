@@ -2,6 +2,16 @@
 
 All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-react-native`, `-chat-plugin`) share one version.
 
+## 0.9.1
+
+### Changed
+
+- `@supersolutions/super-plot-chat-plugin` depends on `@supersolutions/super-protocol` 0.6.0 (it was 0.4.2), the version Super Chat 0.11.0 uses, so a project with the plugin and Super Chat installs one copy of the protocol. The vendored copy of the protocol's `plot_card` cases is replaced with the cases of the published 0.6.0.
+
+### Fixed
+
+- **The chat card checks the plot inside it** (`@supersolutions/super-plot-chat-plugin`). `visualize` told a model `ok: true` for a card whose plot could not be drawn (a mistyped `type`, no rows, a column that does not exist) while the reader saw a red error box and the model wrote "the chart is above". The card kind now runs `validatePlot` and answers `ok: false` with the plot's own sentences, paths and "Did you mean", so the model corrects the spec in the same turn.
+
 ## 0.9.0
 
 ### Added
@@ -25,12 +35,6 @@ All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-re
 ### Added
 
 - **`fade`** (`@supersolutions/super-plot-core`, line and area charts): a wash under each line that is strongest at the line and fades to nothing at the foot, the look of a price or a balance. It is a vertical gradient of the series colour (SVG `linearGradient`, canvas `createLinearGradient`; a canvas context without one draws a flat wash). Under a line it fills to the bottom of the plot, not to zero, so a line that stays far from zero keeps its true axis. On an area chart it replaces the flat tint; on a stacked area it is ignored with a `fade_ignored_stacked` warning, since stacked layers must stay flat to be told apart. Gallery spec `line-fade`. The gradient code (SVG and canvas) adds about 0.4 to 0.9 KB gzip to every bundle that renders SVG, so their size budgets rise by 0.5 to 1.3 KB (core full 139, web full 167.9, chat plugin 178.9).
-
-## Unreleased
-
-### Fixed
-
-- **The chat card checks the plot inside it** (`@supersolutions/super-plot-chat-plugin`). `visualize` told a model `ok: true` for a card whose plot could not be drawn (a mistyped `type`, no rows, a column that does not exist) while the reader saw a red error box and the model wrote "the chart is above". The card kind now runs `validatePlot` and answers `ok: false` with the plot's own sentences, paths and "Did you mean", so the model corrects the spec in the same turn.
 
 ## 0.8.2
 
