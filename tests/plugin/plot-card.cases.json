@@ -1,5 +1,5 @@
 {
-  "$comment": "COPY of the plot_card cases of super-protocol 0.4.2 (conformance/protocol.v1.json at commit c395ca4, the commit published as 0.4.2). Do not edit: replace with the protocol's own data when the pinned protocol changes.",
+  "$comment": "COPY of the plot_card cases of super-protocol 0.6.0 (conformance/protocol.v1.json at commit aa6b4c1, the commit published as 0.6.0). Do not edit: replace with the protocol's own data when the pinned protocol changes.",
   "source": "super-protocol conformance/protocol.v1.json, plot_card",
   "plot_card": [
     {
