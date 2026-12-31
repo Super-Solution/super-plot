@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build.mjs && node scripts/check-package.mjs",
+    "build": "node scripts/build.mjs && node scripts/check-package.mjs && node scripts/check-readme-imports.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "check:package": "node scripts/check-package.mjs",
