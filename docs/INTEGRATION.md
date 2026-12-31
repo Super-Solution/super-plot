@@ -1,5 +1,14 @@
 # Integration
 
+## Vue, Svelte, Solid
+
+`@supersolutions/super-plot-vue`, `-svelte` and `-solid` export `<SuperPlot>` with the same options and callbacks as the
+web class (and as React's component). Each README shows its framework's spelling:
+[Vue](../packages/bindings/vue/README.md), [Svelte](../packages/bindings/svelte/README.md),
+[Solid](../packages/bindings/solid/README.md). All three follow their props through `mountPlot` from
+`super-plot-web/base`, which you can call yourself for another framework: `const m = mountPlot(el, { spec, theme })`,
+`m.update(nextProps)`, `m.destroy()`.
+
 ## React Native
 
 The [React Native binding](../packages/bindings/react-native/README.md)
@@ -16,7 +25,7 @@ Start from `/base` and register what the page draws. The everyday charts are one
 ```ts
 import { registerCharts, validatePlot, renderToSvg } from '@supersolutions/super-plot-core/base'
 import { basicCharts } from '@supersolutions/super-plot-core/charts/basic'   // bar, line, area, scatter, pie, donut, histogram, box, heatmap
-import { SuperPlot } from '@supersolutions/super-plot-web/base'              // React: '@supersolutions/super-plot-react/base'
+import { SuperPlot } from '@supersolutions/super-plot-web/base'              // React, Vue, Svelte, Solid: '@supersolutions/super-plot-<framework>/base'
 registerCharts(basicCharts)
 ```
 

@@ -3,7 +3,7 @@
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { readdirSync, rmSync, statSync } from 'node:fs'
+import { copyFileSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { packages } from './packages.mjs'
 
@@ -42,6 +42,8 @@ for (const p of packages) {
   if (p.global) {
     await build({ entryPoints: [join(p.dir, p.global)], outfile: join(p.dir, 'dist/super-plot.global.js'), bundle: true, format: 'iife', target: 'es2020', platform: 'browser', minify: true, logLevel: 'warning' })
   }
+  // Svelte components ship as source (the app compiles them), each with its hand-written types.
+  for (const f of readdirSync(join(p.dir, 'src'))) if (f.endsWith('.svelte') || f.endsWith('.svelte.d.ts')) copyFileSync(join(p.dir, 'src', f), join(p.dir, 'dist', f))
   if (!noDts) execFileSync(process.execPath, [tsc, '-p', join(p.dir, 'tsconfig.build.json')], { stdio: 'inherit' })
   console.log(`built ${p.name}`)
 }

@@ -1,0 +1,51 @@
+{
+  "name": "@supersolutions/super-plot-vue",
+  "version": "0.10.0",
+  "description": "<SuperPlot> Vue component: a thin binding over the web mount.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": [
+    "./dist/index.js",
+    "./src/index.ts"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "dependencies": {
+    "@supersolutions/super-plot-web": "0.10.0"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./base": {
+      "types": "./dist/base.d.ts",
+      "import": "./dist/base.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Super-Solution/super-plot.git",
+    "directory": "packages/bindings/vue"
+  },
+  "author": "SUPER SOLUTION LABS INC",
+  "typesVersions": {
+    "*": {
+      "base": [
+        "./dist/base.d.ts"
+      ]
+    }
+  }
+}

@@ -58,6 +58,28 @@ describe('React example', () => {
   })
 })
 
+describe.each(['vue', 'svelte', 'solid'])('%s example', framework => {
+  it('renders one chart, follows prop changes, reports the clicked mark, exports and cleans up', async () => {
+    const page = await open(`/${framework}/`)
+    expect(await page.locator('.card svg').count()).toBe(1)
+    await page.getByRole('button', { name: 'line' }).click()
+    await expect.poll(() => page.locator('.card svg circle.sp-data, .card svg .sp-data circle').count()).toBeGreaterThan(0)
+    await page.getByRole('button', { name: 'bar' }).click()
+    await expect.poll(() => page.locator('.card svg rect.sp-data, .card svg .sp-data rect, .card svg path.sp-data').count()).toBeGreaterThan(0)
+    await page.locator('.sp-data').first().click()
+    await expect.poll(() => page.locator('pre').innerText()).toContain('Jul')
+    await page.getByRole('button', { name: 'dark' }).click()
+    await expect.poll(() => page.locator('.card svg > rect').first().evaluate(e => getComputedStyle(e).fill)).toBe('rgb(23, 23, 26)')
+    expect(await page.locator('.card .sp-root').count()).toBe(1) // one mount, however often the props changed
+    await page.getByRole('button', { name: 'export' }).click()
+    await expect.poll(() => page.locator('#exported').innerText()).toBe('true')
+    await page.getByRole('button', { name: 'remove' }).click()
+    await expect.poll(() => page.locator('.sp-root').count()).toBe(0)
+    expect(await page.locator('.sp-tip').count()).toBe(0)
+    await page.close()
+  })
+})
+
 describe('console', () => {
   it('stayed clean', () => { expect(errors).toEqual([]) })
 })

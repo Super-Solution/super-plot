@@ -28,7 +28,8 @@ for (const p of packages) {
   for (const [dep, v] of Object.entries(pj.dependencies ?? {})) if (!/^\d+\.\d+\.\d+/.test(v)) fail(`${p.name}: dependency ${dep} must be an exact version, got ${v}`)
   const declared = new Set([...Object.keys(pj.dependencies ?? {}), ...Object.keys(pj.peerDependencies ?? {})])
   for (const a of p.allowed) if (!declared.has(a)) fail(`${p.name}: allowed import ${a} is not declared in package.json`)
-  for (const d of declared) if (BANNED.includes(d)) fail(`${p.name}: banned dependency ${d}`)
+  // A UI framework is allowed only as the peer of its own binding.
+  for (const d of declared) if (BANNED.includes(d) && !(p.peers?.includes(d) && d in (pj.peerDependencies ?? {}) && !(d in (pj.dependencies ?? {})))) fail(`${p.name}: banned dependency ${d}`)
   for (const [sub, e] of Object.entries(pj.exports ?? {})) {
     for (const f of typeof e === 'string' ? [e] : Object.values(e)) if (!existsSync(join(p.dir, f))) fail(`${p.name}: export ${sub} -> ${f} missing (run build)`)
   }
@@ -47,7 +48,7 @@ for (const p of packages) {
   for (const root of ['src', 'dist']) {
     if (!existsSync(join(p.dir, root))) continue
     for (const f of walk(join(p.dir, root))) {
-      if (!/\.(ts|tsx|js)$/.test(f) || f.endsWith('.d.ts') && false) continue
+      if (!/\.(ts|tsx|js|svelte)$/.test(f) || f.endsWith('.d.ts') && false) continue
       const source = readFileSync(f, 'utf8')
       for (const imp of bare(source)) {
         if (imp === 'react/jsx-runtime') continue
@@ -107,7 +108,7 @@ const staticGraph = entry => {
   return seen
 }
 const LAZY = ['packages/core/dist/canvas.js', 'packages/core/dist/transforms.js', 'packages/core/dist/geo/view.js', 'packages/core/dist/view3d.js', 'packages/core/dist/charts.js', 'packages/bindings/web/dist/canvas.js', 'packages/bindings/web/dist/gl/index.js', 'packages/bindings/web/dist/navigator.js', 'packages/bindings/web/dist/toolbar.js', 'packages/bindings/web/dist/map-control.js', 'packages/bindings/web/dist/transition.js']
-for (const entry of ['packages/core/dist/base.js', 'packages/bindings/web/dist/base.js', 'packages/bindings/react/dist/base.js']) {
+for (const entry of ['packages/core/dist/base.js', 'packages/bindings/web/dist/base.js', 'packages/bindings/react/dist/base.js', 'packages/bindings/vue/dist/base.js', 'packages/bindings/solid/dist/base.js']) {
   const g = staticGraph(entry)
   for (const l of LAZY) if (g.has(l)) fail(`${entry} reaches ${l} through static imports: it would land in every /base bundle`)
 }
