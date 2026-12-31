@@ -1,8 +1,8 @@
 # Changelog
 
-All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-react-native`, `-chat-plugin`) share one version.
+All eight npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-vue`, `-svelte`, `-solid`, `-react-native`, `-chat-plugin`) share one version.
 
-## Unreleased
+## 0.10.0
 
 ### Added
 

@@ -1,6 +1,6 @@
 {
   "name": "@supersolutions/super-plot-solid",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "description": "<SuperPlot> Solid component: a thin binding over the web mount.",
   "license": "Apache-2.0",
   "type": "module",
@@ -18,7 +18,7 @@
     "NOTICE"
   ],
   "dependencies": {
-    "@supersolutions/super-plot-web": "0.9.1"
+    "@supersolutions/super-plot-web": "0.10.0"
   },
   "peerDependencies": {
     "solid-js": "^2.0.0"
