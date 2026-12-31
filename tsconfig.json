@@ -23,6 +23,12 @@
       "@supersolutions/super-plot-web/base": ["packages/bindings/web/src/base.ts"],
       "@supersolutions/super-plot-react/base": ["packages/bindings/react/src/base.tsx"],
       "@supersolutions/super-plot-react": ["packages/bindings/react/src/index.tsx"],
+      "@supersolutions/super-plot-vue/base": ["packages/bindings/vue/src/base.ts"],
+      "@supersolutions/super-plot-vue": ["packages/bindings/vue/src/index.ts"],
+      "@supersolutions/super-plot-svelte/base": ["packages/bindings/svelte/src/base.ts"],
+      "@supersolutions/super-plot-svelte": ["packages/bindings/svelte/src/index.ts"],
+      "@supersolutions/super-plot-solid/base": ["packages/bindings/solid/src/base.ts"],
+      "@supersolutions/super-plot-solid": ["packages/bindings/solid/src/index.ts"],
       "@supersolutions/super-plot-chat-plugin": ["packages/integrations/chat-plugin/src/index.ts"]
     }
   },

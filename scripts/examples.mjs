@@ -5,6 +5,7 @@
 //   node scripts/examples.mjs --build  build only
 import { build } from 'esbuild'
 import { sourceAliases } from './aliases.mjs'
+import { sveltePlugin } from './svelte-plugin.mjs'
 import { cpSync, createReadStream, existsSync, mkdirSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
@@ -14,9 +15,9 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const out = join(root, 'examples/dist')
 rmSync(out, { recursive: true, force: true })
 const alias = sourceAliases(root)
-for (const [dir, entry] of [['gallery', 'main.ts'], ['react', 'main.tsx'], ['canvas', 'main.ts'], ['maps', 'main.ts'], ['features', 'main.ts'], ['chat', 'main.ts']]) {
+for (const [dir, entry] of [['gallery', 'main.ts'], ['react', 'main.tsx'], ['vue', 'main.ts'], ['svelte', 'main.ts'], ['solid', 'main.ts'], ['canvas', 'main.ts'], ['maps', 'main.ts'], ['features', 'main.ts'], ['chat', 'main.ts']]) {
   mkdirSync(join(out, dir), { recursive: true })
-  await build({ entryPoints: [join(root, 'examples', dir, entry)], outfile: join(out, dir, 'main.js'), bundle: true, format: 'esm', target: 'es2022', alias, jsx: 'automatic', logLevel: 'warning' })
+  await build({ entryPoints: [join(root, 'examples', dir, entry)], outfile: join(out, dir, 'main.js'), bundle: true, format: 'esm', target: 'es2022', alias, jsx: 'automatic', plugins: [sveltePlugin], conditions: ['svelte', 'browser'], logLevel: 'warning' })
   for (const f of ['index.html', 'gallery.css']) if (existsSync(join(root, 'examples', dir, f))) cpSync(join(root, 'examples', dir, f), join(out, dir, f))
 }
 mkdirSync(join(out, 'element'), { recursive: true })

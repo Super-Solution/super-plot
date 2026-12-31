@@ -30,6 +30,7 @@
     "size": "node scripts/size.mjs"
   },
   "devDependencies": {
+    "@solidjs/web": "^2.0.6",
     "@types/jsdom": "^30.0.0",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^18.3.12",
@@ -42,8 +43,11 @@
     "pngjs": "^7.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "solid-js": "^2.0.6",
+    "svelte": "^5.64.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   }
 }

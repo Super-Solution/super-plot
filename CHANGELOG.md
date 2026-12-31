@@ -2,6 +2,13 @@
 
 All five npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-react-native`, `-chat-plugin`) share one version.
 
+## Unreleased
+
+### Added
+
+- **`@supersolutions/super-plot-vue`, `-svelte` and `-solid`**: `<SuperPlot>` for Vue 3.5+, Svelte 5+ and Solid 2, with every option and callback of the web class, a way to reach the chart itself (template ref, `bind:plot`, `ref`), and `/base` entries for small bundles. A reactive Vue spec and a `$state` Svelte spec redraw on deep changes. No React.
+- `mountPlot(host, props)` in `-web`: mounts a chart that follows a component's props (`update`, `destroy`). The three new bindings are built on it.
+
 ## 0.9.1
 
 ### Changed

@@ -6,8 +6,8 @@ funnel, gauge, word cloud, 3D scatter and surface, and maps (choropleth, bubbles
 Super Plot is the sibling of Super Chart: Super Chart draws financial time series (candles, drawing tools),
 Super Plot draws everything else you put in a report or a chat answer.
 
-Status: **version 0.9.0 (0.1.0 was the first published version).** The five npm packages are `@supersolutions/super-plot-core`,
-`-web`, `-react`, `-react-native` and `-chat-plugin`; the Python and Go ports are not published (see
+Status: **version 0.9.0 (0.1.0 was the first published version).** The npm packages are `@supersolutions/super-plot-core`,
+`-web`, `-react`, `-vue`, `-svelte`, `-solid`, `-react-native` and `-chat-plugin`; the Python and Go ports are not published (see
 [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md)). Licensed under Apache-2.0 (see
 [LICENSE](LICENSE) and [NOTICE](NOTICE)), © SUPER SOLUTION LABS INC.
 
@@ -21,7 +21,7 @@ opt-in animated data transitions; an expression language stays refused.
 ```
 npm install
 npm run gate        # typecheck, tests, build, package check, conformance and spec up to date, ports, real-browser tests
-npm run examples    # http://localhost:5173/: gallery, features (zoom, brush, live data ...), maps, React, <super-plot>
+npm run examples    # http://localhost:5173/: gallery, features (zoom, brush, live data ...), maps, React, Vue, Svelte, Solid, <super-plot>
 npm run size        # bundle size per import path
 ```
 
@@ -39,8 +39,11 @@ const spec = {
 }
 const svg = renderToSvg(spec, { width: 640, height: 360, theme: 'light' })
 new SuperPlot(document.getElementById('chart')!, spec, { theme: 'auto', onSelect: e => console.log(e.datum) })
-// <Plot spec={spec} theme="dark" onSelect={...} />
-// <super-plot spec='{"type":"bar", ...}'></super-plot>   (Vue, Svelte, Angular, plain HTML)
+// <Plot spec={spec} theme="dark" onSelect={...} />                 React
+// <SuperPlot :spec="spec" theme="dark" @select="..." />          Vue    (@supersolutions/super-plot-vue)
+// <SuperPlot {spec} theme="dark" onSelect={...} />                Svelte (@supersolutions/super-plot-svelte)
+// <SuperPlot spec={spec} theme="dark" onSelect={...} />           Solid  (@supersolutions/super-plot-solid)
+// <super-plot spec='{"type":"bar", ...}'></super-plot>           Angular, plain HTML
 ```
 
 | Package | What it is | Entry points |
@@ -48,6 +51,7 @@ new SuperPlot(document.getElementById('chart')!, spec, { theme: 'auto', onSelect
 | `@supersolutions/super-plot-core` | Spec validation, layout to a serializable scene, SVG string, themes, agent tools. No DOM. | `.` (everything registered), `/base` (nothing registered), chart groups `/charts/basic`, `/charts/business`, `/charts/stats`, `/charts/maps`, `/charts/hierarchy`, `/charts/3d`, `/charts/text` (and `/charts`, every chart), `/transforms`, `/canvas`, `/view`, `/tools`, `/adapters` |
 | `@supersolutions/super-plot-web` | `SuperPlot` class (resize, tooltip, hover, legend toggle, zoom, pan, brush, live append, plugins, data table, PNG/SVG export; canvas and WebGL automatically for dense charts and 3D maps; map camera control) and the `<super-plot>` element. | `.`, `/base`, `/element`, `/global` (a `<script>` file) |
 | `@supersolutions/super-plot-react` | `<SuperPlot>`: a thin binding over the web class. | `.`, `/base` |
+| `@supersolutions/super-plot-vue`, `-svelte`, `-solid` | The same component for Vue 3.5+, Svelte 5+ and Solid 2. No React. | `.`, `/base` |
 | `@supersolutions/super-plot-chat-plugin` | A chat plugin: `super.plot` cards in a chat, links in the text that point into them (`ref:sales?x=2026-03`), and agent tools to read, highlight and annotate a plot. | `.` |
 
 Quick start and agents: the package roots (everything registered). For a page: `/base` plus the groups it draws,

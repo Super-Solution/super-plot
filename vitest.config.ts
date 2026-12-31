@@ -31,6 +31,10 @@ export default defineConfig({
       '@supersolutions/super-plot-web': p('./packages/bindings/web/src/index.ts'),
       '@supersolutions/super-plot-react/base': p('./packages/bindings/react/src/base.tsx'),
       '@supersolutions/super-plot-react': p('./packages/bindings/react/src/index.tsx'),
+      '@supersolutions/super-plot-vue/base': p('./packages/bindings/vue/src/base.ts'),
+      '@supersolutions/super-plot-vue': p('./packages/bindings/vue/src/index.ts'),
+      '@supersolutions/super-plot-solid/base': p('./packages/bindings/solid/src/base.ts'),
+      '@supersolutions/super-plot-solid': p('./packages/bindings/solid/src/index.ts'),
       '@supersolutions/super-plot-chat-plugin': p('./packages/integrations/chat-plugin/src/index.ts')
     }
   },
