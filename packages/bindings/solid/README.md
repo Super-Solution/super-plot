@@ -6,6 +6,8 @@
 npm install @supersolutions/super-plot-solid
 ```
 
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-solid')`.
+
 ```tsx
 import { createSignal } from 'solid-js'
 import { SuperPlot } from '@supersolutions/super-plot-solid'

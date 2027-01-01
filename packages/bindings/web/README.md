@@ -15,6 +15,8 @@ For a smaller bundle import `@supersolutions/super-plot-web/base` and register t
 
 An invalid spec shows a readable error panel (path, code, hint) instead of an empty box and calls `onIssues`.
 
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-web')`.
+
 ## Web component and no-bundler use
 
 ```html

@@ -28,6 +28,8 @@ legend use native views. For Chat, register the `plotCardRenderer` from
 `@supersolutions/super-plot-react-native/card` in the host. The adapter
 follows the planned Super Protocol `./chat-native` renderer contract.
 
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-react-native')`.
+
 ## Web differences
 
 | Feature | Native behavior |
