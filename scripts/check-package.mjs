@@ -67,6 +67,10 @@ for (const p of packages) {
       }
     }
   }
+  // Types must resolve under node16 as well as bundler; see the declaration rewrite in build.mjs.
+  if (p.dir.endsWith('/svelte') && existsSync(join(p.dir, 'dist'))) for (const f of walk(join(p.dir, 'dist')).filter(f => f.endsWith('.d.ts'))) {
+    if (/(?:from|import\()\s*['"]\.[^'"]*\.svelte['"]/.test(readFileSync(f, 'utf8'))) fail(`${f}: imports a .svelte file without .js; node16 consumers cannot resolve it`)
+  }
   // An explicit package path avoids npm selecting the workspace by cwd.
   const packArgs = ['pack', resolve(p.dir), '--dry-run', '--json', '--ignore-scripts', '--workspaces=false']
   const npmCli = process.env.npm_execpath

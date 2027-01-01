@@ -3,7 +3,7 @@
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { copyFileSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { copyFileSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { packages } from './packages.mjs'
 
@@ -45,5 +45,11 @@ for (const p of packages) {
   // Svelte components ship as source (the app compiles them), each with its hand-written types.
   for (const f of readdirSync(join(p.dir, 'src'))) if (f.endsWith('.svelte') || f.endsWith('.svelte.d.ts')) copyFileSync(join(p.dir, 'src', f), join(p.dir, 'dist', f))
   if (!noDts) execFileSync(process.execPath, [tsc, '-p', join(p.dir, 'tsconfig.build.json')], { stdio: 'inherit' })
+  // The JavaScript imports `./X.svelte`; a declaration has to say `./X.svelte.js`, or a consumer with
+  // moduleResolution node16 cannot find `X.svelte.d.ts`.
+  if (!noDts) for (const f of readdirSync(join(p.dir, 'dist')).filter(f => f.endsWith('.d.ts'))) {
+    const file = join(p.dir, 'dist', f)
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/((?:from|import\()\s*['"]\.[^'"]*\.svelte)(?=['"])/g, '$1.js'))
+  }
   console.log(`built ${p.name}`)
 }
