@@ -6,6 +6,8 @@
 npm install @supersolutions/super-plot-vue
 ```
 
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-vue')`.
+
 ```vue
 <script setup lang="ts">
 import { shallowRef } from 'vue'

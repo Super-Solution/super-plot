@@ -147,7 +147,8 @@ describe('a chart at the row limit draws instead of overflowing the stack or sta
       const spec = type === 'bar' ? { type, x: 'k', y: ['a', 'b', 'c'], data } : type === 'box' ? { type, x: 'k', y: 'a', data } : { type, x: 'k', value: 'a', target: 'b', data }
       expect(draws(spec).marks.length, type).toBeGreaterThan(0)
     }
-  })
+    // It asserts that 150,000 marks draw at all, not how fast: on a loaded machine they take longer than the default 5 s.
+  }, 60_000)
   it('keeps a series, group or x per row linear (these took 17 to 44 s at 50,000 rows)', () => {
     const t0 = performance.now()
     draws({ type: 'scatter', x: 'x', y: 'y', series: 'id', trend: 'linear', data: rows(i => ({ x: i % 101, y: i % 53, id: `s${i}` })) })

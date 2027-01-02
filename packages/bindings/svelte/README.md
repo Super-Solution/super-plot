@@ -6,6 +6,8 @@
 npm install @supersolutions/super-plot-svelte
 ```
 
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-svelte')`.
+
 ```svelte
 <script lang="ts">
   import { SuperPlot, type SelectEvent } from '@supersolutions/super-plot-svelte'

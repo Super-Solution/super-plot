@@ -20,3 +20,5 @@ const svg   = renderToSvg(spec, { width: 640, height: 360, theme: 'dark' })
 - `@supersolutions/super-plot-core/adapters`: `fromChatChartCard` turns a Super Chat `chart` card into a spec.
 
 Text width in core is estimated (no DOM); the web binding measures with canvas for exact layout.
+
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-core')`.

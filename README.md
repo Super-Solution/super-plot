@@ -6,23 +6,33 @@ funnel, gauge, word cloud, 3D scatter and surface, and maps (choropleth, bubbles
 Super Plot is the sibling of Super Chart: Super Chart draws financial time series (candles, drawing tools),
 Super Plot draws everything else you put in a report or a chat answer.
 
-Status: **version 0.9.0 (0.1.0 was the first published version).** The npm packages are `@supersolutions/super-plot-core`,
+Status: **version 0.10.0 (0.1.0 was the first published version).** The npm packages are `@supersolutions/super-plot-core`,
 `-web`, `-react`, `-vue`, `-svelte`, `-solid`, `-react-native` and `-chat-plugin`; the Python and Go ports are not published (see
 [docs/OPEN-DECISIONS.md](docs/OPEN-DECISIONS.md)). Licensed under Apache-2.0 (see
 [LICENSE](LICENSE) and [NOTICE](NOTICE)), © SUPER SOLUTION LABS INC.
 
-Before 0.1.0, the library was built locally in six rounds, numbered 0.1.0 to 0.4.0 at the time and never published; the docs
-refer to them as rounds 1 to 6 (see [History](#history)). The latest rounds took the strengths of 18 competing libraries, row by row,
-and say for each one what was built, what was refused and why ([docs/COMPETITIVE.md](docs/COMPETITIVE.md), sources in
-[docs/COMPETITORS-2026-11-19.md](docs/COMPETITORS-2026-11-19.md)). Round 6 added, at the owner's request and each safe by default
-with its risk documented: gauge, word cloud, 3D scatter and surface, a second value axis, broken axes, an `index` transform and
-opt-in animated data transitions; an expression language stays refused.
+## Install
 
+```sh
+npm install @supersolutions/super-plot-core     # server or agent: a spec in, SVG out
+npm install @supersolutions/super-plot-web      # browser; or -react, -vue, -svelte, -solid, -react-native
 ```
-npm install
-npm run gate        # typecheck, tests, build, package check, conformance and spec up to date, ports, real-browser tests
-npm run examples    # http://localhost:5173/: gallery, features (zoom, brush, live data ...), maps, React, Vue, Svelte, Solid, <super-plot>
-npm run size        # bundle size per import path
+
+## Quickstart
+
+No browser needed:
+
+```ts
+import { renderToSvg, validatePlot } from '@supersolutions/super-plot-core'
+
+const spec = {
+  type: 'bar', title: 'Revenue by region',
+  data: [{ region: 'APAC', Q1: 120, Q2: 138 }, { region: 'EMEA', Q1: 98, Q2: 104 }],
+  x: 'region', y: ['Q1', 'Q2']
+}
+const check = validatePlot(spec)        // every problem at once, each with a code, path and hint
+if (!check.ok) throw new Error(JSON.stringify(check.issues))
+console.log(renderToSvg(spec, { width: 640, height: 360, theme: 'light' }))
 ```
 
 ## One spec, every surface
@@ -65,6 +75,22 @@ from super_plot import validate_plot, describe_plot
 validate_plot(spec).issues   # every problem at once: code, path, hint
 describe_plot(spec)          # 'Bar chart. 4 categories, 3 series ...'
 ```
+
+## Work on this repository
+
+```
+npm install
+npm run gate        # typecheck, tests, build, package check, conformance and spec up to date, ports, real-browser tests
+npm run examples    # http://localhost:5173/: gallery, features (zoom, brush, live data ...), maps, React, Vue, Svelte, Solid, <super-plot>
+npm run size        # bundle size per import path
+```
+
+Before 0.1.0, the library was built locally in six rounds, numbered 0.1.0 to 0.4.0 at the time and never published; the docs
+refer to them as rounds 1 to 6 (see [History](#history)). The latest rounds took the strengths of 18 competing libraries, row by row,
+and say for each one what was built, what was refused and why ([docs/COMPETITIVE.md](docs/COMPETITIVE.md), sources in
+[docs/COMPETITORS-2026-11-19.md](docs/COMPETITORS-2026-11-19.md)). Round 6 added, at the owner's request and each safe by default
+with its risk documented: gauge, word cloud, 3D scatter and surface, a second value axis, broken axes, an `index` transform and
+opt-in animated data transitions; an expression language stays refused.
 
 ## Where to read next
 

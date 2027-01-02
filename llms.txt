@@ -1,0 +1,33 @@
+# Super Plot
+
+> Statistical charts from one JSON spec, for people and agents: bar, line, scatter, pie, box, heatmap, sankey,
+> treemap, maps and more. Core has no DOM and writes SVG; bindings for the browser, React, Vue, Svelte, Solid and
+> React Native. Packages are `@supersolutions/super-plot-<name>`. Apache-2.0.
+
+## Draw one
+
+```sh
+npm install @supersolutions/super-plot-core
+```
+
+```ts
+import { renderToSvg, validatePlot } from "@supersolutions/super-plot-core";
+
+const spec = { type: "bar", data: [{ region: "APAC", sales: 120 }], x: "region", y: "sales" };
+const check = validatePlot(spec);
+if (!check.ok) console.log(check.issues); // [{ code, path, message, hint, severity }]
+else console.log(renderToSvg(spec, { width: 640, height: 360 }));
+```
+
+## For an agent
+
+- Fix every issue in `issues` using its `hint`, then validate again.
+- `chartCatalog()` lists the chart types; `plotJsonSchema()` is the spec's JSON Schema.
+- `@supersolutions/super-plot-core/tools`: `plot_catalog`, `plot_schema`, `plot_suggest`, `plot_validate`,
+  `plot_describe`, `plot_render_svg`. All read-only.
+- In a chat: `@supersolutions/super-plot-chat-plugin` adds the `super.plot` card.
+- `describePlot(spec)` gives a plain-language summary to check the picture says what you meant.
+
+## More
+
+`docs/SPEC.md` (every type and field), `docs/INTEGRATION.md`, `docs/MAPS.md`, `docs/THEMING.md`, `AGENTS.md`.

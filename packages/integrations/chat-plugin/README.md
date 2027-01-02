@@ -47,3 +47,5 @@ The entrance animation plays once per card; later changes redraw in place. Colou
 theme (`hostTheme`), safe values only.
 
 Apache-2.0.
+
+ESM only: from CommonJS, `require()` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`; use `import`, or `await import('@supersolutions/super-plot-chat-plugin')`.
