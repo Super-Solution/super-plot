@@ -2,6 +2,17 @@
 
 All eight npm packages (`@supersolutions/super-plot-core`, `-web`, `-react`, `-vue`, `-svelte`, `-solid`, `-react-native`, `-chat-plugin`) share one version.
 
+## 0.11.0
+
+### Changed
+
+- The chat plugin pins `@supersolutions/super-protocol` 0.8.0.
+- Install lines, a first snippet and `llms.txt` in the packages' docs.
+
+### Fixed
+
+- The Svelte package's types resolve under `moduleResolution: node16`.
+
 ## 0.10.0
 
 ### Added
